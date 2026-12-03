@@ -1,0 +1,33 @@
+# TLS and routing for a self-hosted Doxa. Caddy gets certificates itself:
+# fixed host names at start, and docs sites (generated subdomains and custom
+# domains) on demand, after the API's /tls/ask allows the name. Caddy replaces
+# X-Forwarded-For from clients, so the services trust it (TRUST_PROXY=true).
+{
+	email {$ACME_EMAIL}
+	on_demand_tls {
+		ask http://api:8786/tls/ask
+	}
+}
+
+{$DOXA_WEB_HOST} {
+	encode zstd gzip
+	reverse_proxy web:3001
+}
+
+{$DOXA_API_HOST}, {$DOXA_MCP_HOST} {
+	reverse_proxy api:8786 {
+		# Generation and MCP streams stay open for minutes.
+		flush_interval -1
+	}
+}
+
+# Every other host name: docs sites, served by the docs service.
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	reverse_proxy docs:8788 {
+		flush_interval -1
+	}
+}

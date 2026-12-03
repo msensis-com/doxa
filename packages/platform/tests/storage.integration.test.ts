@@ -152,7 +152,35 @@ describe.skipIf(!s3Endpoint)("S3R2Bucket", () => {
     expect((await bucket.list({ prefix: "v/1/" })).objects).toEqual([]);
   });
 
+  it("creates only when absent and replaces only the expected version", async () => {
+    const key = `conditional/${randomUUID()}`;
+    const created = await bucket.put(key, "one", { onlyIf: { etagDoesNotMatch: "*" } });
+    expect(created).not.toBeNull();
+    expect(await bucket.put(key, "two", { onlyIf: { etagDoesNotMatch: "*" } })).toBeNull();
+    expect(await bucket.put(key, "two", { onlyIf: { etagMatches: "0123456789abcdef0123456789abcdef" } })).toBeNull();
+    const replaced = await bucket.put(key, "two", { onlyIf: { etagMatches: created!.etag } });
+    expect(replaced).not.toBeNull();
+    expect(await (await bucket.get(key))!.text()).toBe("two");
+    await bucket.delete(key);
+  });
+
   it("refuses options that the adapter does not support", async () => {
     await expect(bucket.get("x", { range: { offset: 0, length: 1 } })).rejects.toThrow(/not supported/);
+  });
+});
+
+describe.skipIf(!process.env.S3_TEST_ENDPOINT)("ensureBucket", () => {
+  it("creates a missing bucket and accepts an existing one", async () => {
+    const { createS3Client, ensureBucket } = await import("../src/storage");
+    const client = createS3Client({
+      endpoint: process.env.S3_TEST_ENDPOINT ?? "",
+      bucket: "unused",
+      accessKeyId: process.env.S3_TEST_ACCESS_KEY_ID ?? "",
+      secretAccessKey: process.env.S3_TEST_SECRET_ACCESS_KEY ?? "",
+    });
+    const bucket = `doxa-ensure-${Date.now()}`;
+    await ensureBucket(client, bucket);
+    await Promise.all([ensureBucket(client, bucket), ensureBucket(client, bucket)]);
+    client.destroy();
   });
 });

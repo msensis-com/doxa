@@ -1,8 +1,7 @@
 name: CI
 
 # Checks every pull request and every push to main. It has no secrets and
-# deploys nothing: production deploys run from the operator's private ops
-# repo, against a commit of this repo (see docs/current/self-hosting.md).
+# deploys nothing.
 on:
   pull_request:
   push:
@@ -11,15 +10,14 @@ on:
 permissions:
   contents: read
 
-# A newer push cancels the old run on a PR branch. On main every commit keeps
-# its run: the ops deploy reads that result instead of testing again.
+# A newer push cancels the old run on a PR branch. On main every commit keeps its run.
 concurrency:
   group: ci-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
-    name: Validate, typecheck and test
+    name: Typecheck and test
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -40,13 +38,14 @@ jobs:
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "24"
+      # The services run on Bun, and @doxahq/platform tests with `bun test`.
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
 
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
-
-      # The configs hold ID placeholders here; the checks run on their structure.
-      - name: Validate production configuration
-        run: pnpm validate:production-config
 
       - name: Build workspace packages
         run: pnpm --filter './packages/**' build

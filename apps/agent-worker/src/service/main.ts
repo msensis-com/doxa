@@ -1,7 +1,7 @@
 import type { GenerateJobMessage, InternalApiRpc } from "@doxahq/contracts";
 import { QUEUE_NAMES, createRpcClient, serveBridgeRequest } from "@doxahq/api-bridge";
 import { CronSchedule, QueueConsumer } from "@doxahq/platform/queue";
-import { S3R2Bucket, createS3Client, createValkeyStateStore, withValkeyLease } from "@doxahq/platform/storage";
+import { S3R2Bucket, createS3Client, createValkeyStateStore, ensureBucket, withValkeyLease } from "@doxahq/platform/storage";
 import { DurableWorkflow } from "@doxahq/platform/workflow";
 import { Redis } from "ioredis";
 import pg from "pg";
@@ -21,6 +21,7 @@ const vars = readGenerationVars(source);
 const pool = new pg.Pool({ connectionString: config.databaseUrl, max: config.workflowConcurrency + 2 });
 const valkey = new Redis(config.valkeyUrl, { maxRetriesPerRequest: 3 });
 const s3 = createS3Client(config.docsBucket);
+await ensureBucket(s3, config.docsBucket.bucket);
 
 const workflow = new DurableWorkflow<GenerateJobMessage, unknown>("doxa-generation", {
   pool,

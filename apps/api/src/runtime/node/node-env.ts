@@ -3,7 +3,7 @@ import { Redis } from "ioredis";
 import type { Env } from "../../env";
 import type { GenerateJobMessage } from "@doxahq/contracts";
 import type { EmailQueueMessage } from "@doxahq/email";
-import { S3R2Bucket, ValkeyKvNamespace, createS3Client } from "@doxahq/platform/storage";
+import { S3R2Bucket, ValkeyKvNamespace, createS3Client, ensureBucket } from "@doxahq/platform/storage";
 import { BridgeClient, createServiceBindings } from "./bindings/bridge-bindings";
 import { createValkeyCronLock } from "./cron-lease";
 import type { WithCronLock } from "./cron";
@@ -60,6 +60,7 @@ export async function createNodeEnv(
   });
 
   const s3 = createS3Client(config.docsBucket);
+  await ensureBucket(s3, config.docsBucket.bucket);
   // bunqueue loads only under Bun, so tests that build an env on Node never import it.
   const { QueueProducer } = await import("@doxahq/platform/queue");
   const generationQueue = new QueueProducer<GenerateJobMessage>(GENERATION_QUEUE_NAME, config.broker);

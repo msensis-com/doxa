@@ -5,6 +5,8 @@ import {
   HeadObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
+  CreateBucketCommand,
+  HeadBucketCommand,
   S3Client,
   S3ServiceException,
 } from "@aws-sdk/client-s3";
@@ -35,6 +37,26 @@ export function createS3Client(config: S3BucketConfig): S3Client {
     forcePathStyle: config.forcePathStyle ?? true,
     credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
   });
+}
+
+/**
+ * Creates the bucket when it does not exist, so a new install needs no
+ * bootstrap step. Two services that start together may both create it;
+ * the loser's "already owned by you" answer counts as success.
+ */
+export async function ensureBucket(client: S3Client, bucket: string): Promise<void> {
+  try {
+    await client.send(new HeadBucketCommand({ Bucket: bucket }));
+    return;
+  } catch (error) {
+    if (!(error instanceof S3ServiceException) || error.$metadata.httpStatusCode !== 404) throw error;
+  }
+  try {
+    await client.send(new CreateBucketCommand({ Bucket: bucket }));
+  } catch (error) {
+    if (error instanceof S3ServiceException && ["BucketAlreadyOwnedByYou", "BucketAlreadyExists"].includes(error.name)) return;
+    throw error;
+  }
 }
 
 /**
@@ -103,25 +125,36 @@ export class S3R2Bucket implements R2Bucket {
     key: string,
     value: ReadableStream | ArrayBuffer | ArrayBufferView | string | null | Blob,
     options?: R2PutOptions,
-  ): Promise<R2Object> {
-    assertNoUnsupportedOptions("put", options, ["onlyIf", "md5", "sha1", "sha256", "sha384", "sha512", "ssecKey", "storageClass"]);
+  ): Promise<R2Object | null> {
+    assertNoUnsupportedOptions("put", options, ["md5", "sha1", "sha256", "sha384", "sha512", "ssecKey", "storageClass"]);
+    const condition = putConditionOf(options?.onlyIf);
     const body = await toBytes(value);
     const httpMetadata = options?.httpMetadata instanceof Headers ? fromHeaders(options.httpMetadata) : options?.httpMetadata;
-    const output = await this.client.send(
-      new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: key,
-        Body: body,
-        ContentLength: body.byteLength,
-        ContentType: httpMetadata?.contentType,
-        ContentLanguage: httpMetadata?.contentLanguage,
-        ContentDisposition: httpMetadata?.contentDisposition,
-        ContentEncoding: httpMetadata?.contentEncoding,
-        CacheControl: httpMetadata?.cacheControl,
-        Expires: httpMetadata?.cacheExpiry,
-        Metadata: options?.customMetadata,
-      }),
-    );
+    let output;
+    try {
+      output = await this.client.send(
+        new PutObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+          ...condition,
+          Body: body,
+          ContentLength: body.byteLength,
+          ContentType: httpMetadata?.contentType,
+          ContentLanguage: httpMetadata?.contentLanguage,
+          ContentDisposition: httpMetadata?.contentDisposition,
+          ContentEncoding: httpMetadata?.contentEncoding,
+          CacheControl: httpMetadata?.cacheControl,
+          Expires: httpMetadata?.cacheExpiry,
+          Metadata: options?.customMetadata,
+        }),
+      );
+    } catch (cause) {
+      // R2 answers a failed `onlyIf` with null, not an error.
+      if (condition.IfMatch !== undefined || condition.IfNoneMatch !== undefined) {
+        if (isPreconditionFailed(cause)) return null;
+      }
+      throw cause;
+    }
     return new S3R2Object(key, {
       size: body.byteLength,
       etag: output.ETag,
@@ -335,6 +368,34 @@ function assertNoUnsupportedOptions(method: string, options: object | undefined,
 
 function unsupported(feature: string): Error {
   return new Error(`R2 ${feature} is not supported by the S3 adapter of the Node server.`);
+}
+
+/**
+ * The two `onlyIf` forms of a put that S3 can check: create only
+ * (`etagDoesNotMatch: "*"`, If-None-Match: *) and replace only that version
+ * (`etagMatches`, If-Match). Any other condition throws.
+ */
+function putConditionOf(onlyIf: R2Conditional | Headers | undefined): { IfMatch?: string; IfNoneMatch?: string } {
+  if (!onlyIf) return {};
+  if (onlyIf instanceof Headers) throw unsupported("put with onlyIf headers");
+  const { etagMatches, etagDoesNotMatch, uploadedBefore, uploadedAfter, secondsGranularity } = onlyIf;
+  if (uploadedBefore !== undefined || uploadedAfter !== undefined || secondsGranularity !== undefined) {
+    throw unsupported("put with onlyIf dates");
+  }
+  if (etagMatches !== undefined && etagDoesNotMatch !== undefined) throw unsupported("put with two onlyIf etags");
+  if (etagDoesNotMatch !== undefined) {
+    if (etagDoesNotMatch !== "*") throw unsupported("put with onlyIf.etagDoesNotMatch other than *");
+    return { IfNoneMatch: "*" };
+  }
+  if (etagMatches !== undefined) return { IfMatch: `"${unquote(etagMatches)}"` };
+  return {};
+}
+
+function isPreconditionFailed(cause: unknown): boolean {
+  if (!(cause instanceof S3ServiceException)) return false;
+  // 409 ConditionalRequestConflict: a concurrent conditional write won.
+  const status = cause.$metadata.httpStatusCode;
+  return status === 412 || status === 409 || cause.name === "PreconditionFailed";
 }
 
 function isNotFound(cause: unknown): boolean {
