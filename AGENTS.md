@@ -123,10 +123,6 @@ The dashboard is brutalist-dark with an e2b.dev-inspired layout on Doxa's blue b
   - Add or update deterministic tests for behavior changes in API, runtime, contracts, generation, or docs artifacts.
   - Treat tests marked `PRODUCTION INCIDENT REGRESSION GUARDRAIL` as incident contracts. If one fails, fix the production behavior; never delete it, weaken its assertions, or rewrite its fixtures merely to make the suite green. Changing an incident contract requires explicit user approval and a documented replacement that preserves the original failure coverage.
   - Prefer typed helpers and Zod/Drizzle/schema contracts over ad hoc string handling.
-- Ask first:
-  - Editing environment files, secrets, Wrangler production config, DNS/custom-hostname behavior, migrations, deploy scripts, or queue/container behavior.
-  - Running migrations, deployments, live Cloudflare/R2/GitHub/OpenRouter checks, or anything that can cost money or mutate remote state.
-  - Committing changes.
 - Never:
   - Commit a provider account value or secret (PostHog, Stripe, Cloudflare, GitHub, AWS, Typesense, Anthropic and the rest). It goes in `doxa-ops` and reaches the code through `${OPS_*}`/`${CF_*}` placeholders or the Node origin's environment.
   - Load analytics (`@doxahq/analytics`, `posthog-js`, `posthog-node`) in an app that serves customer docs sites (`apps/docs-template`, `apps/docs-runtime`, `apps/docs-dispatcher`, `apps/docs-prerenderer`, `apps/try-proxy`, `apps/search-gateway`). The Privacy Policy promises that hosted docs sites have no trackers; `packages/analytics/tests/import-boundaries.test.ts` checks it.
@@ -135,10 +131,6 @@ The dashboard is brutalist-dark with an e2b.dev-inspired layout on Doxa's blue b
   - Bypass host/project resolution by trusting client payload fields for project id, artifact prefix, or R2 paths.
   - Read or return artifacts outside the resolved project's published prefix.
   - Revert unrelated user changes.
-
-## Approval Boundary
-Do not edit files, install packages, run migrations, commit, deploy, delete data,
-or perform other mutating work without explicit written approval.
 
 <!-- graft:start -->
 ## Graft — repo context graph

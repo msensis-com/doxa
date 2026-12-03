@@ -26,7 +26,10 @@ export function getHostingPlugins(target: DeploymentTarget): PluginOption[] {
   }
 
   if (target === "docker") {
-    return [nitro({ preset: "node-server" })];
+    // No `wasm`: it adds the `unwasm` export condition, which resolves
+    // `shiki/core` to its Oniguruma build. The renderer uses Shiki's
+    // JavaScript regex engine and needs no WebAssembly.
+    return [nitro({ preset: "node-server", wasm: false })];
   }
 
   const localPlatformConfig = getLocalPlatformWorkerConfig();
