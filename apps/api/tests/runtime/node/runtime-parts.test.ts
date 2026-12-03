@@ -7,6 +7,7 @@ import { readApiVars, readServerConfig } from "../../../src/runtime/node/config"
 import {
   BLOCKED_ADDRESS_CODE,
   createPublicOnlyConnector,
+  createStrictPublicFetch,
   isPublicAddress,
 } from "../../../src/runtime/node/strict-public-fetch";
 
@@ -224,5 +225,46 @@ describe("strict public fetch", () => {
     } finally {
       await dispatcher.close();
     }
+  });
+});
+
+// SECURITY: Bun's fetch is not undici, so the Bun guard wraps fetch itself.
+describe("strict public fetch on Bun", () => {
+  const sent: string[] = [];
+  const upstream = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new Request(input, init);
+    sent.push(request.url);
+    if (request.url === "https://public.example/redirect") {
+      return new Response(null, { status: 302, headers: { location: "http://internal.example/admin" } });
+    }
+    return new Response("ok");
+  };
+  const lookup = async (hostname: string) =>
+    ({ "public.example": ["93.184.216.34"], "internal.example": ["10.0.0.5"], "mixed.example": ["93.184.216.34", "127.0.0.1"] })[hostname] ?? [];
+  const strict = createStrictPublicFetch(upstream as typeof fetch, ["http://docs:8788"], lookup);
+
+  it("fetches a public host and an allowed service origin", async () => {
+    sent.length = 0;
+    await expect((await strict("https://public.example/x")).text()).resolves.toBe("ok");
+    await expect((await strict("http://docs:8788/__bridge/call/X/y", { method: "POST" })).text()).resolves.toBe("ok");
+  });
+
+  it("refuses private literals and names with any private answer, before sending", async () => {
+    sent.length = 0;
+    for (const url of ["http://127.0.0.1:8786/__rpc/x", "http://[::ffff:7f00:1]/", "http://169.254.170.2/v2/credentials", "http://internal.example/", "http://mixed.example/"]) {
+      await expect(strict(url), url).rejects.toThrow(/not a public address/);
+    }
+    expect(sent).toEqual([]);
+  });
+
+  it("checks every redirect hop, so a public URL cannot redirect inside", async () => {
+    sent.length = 0;
+    await expect(strict("https://public.example/redirect")).rejects.toThrow(/not a public address/);
+    expect(sent).toEqual(["https://public.example/redirect"]);
+  });
+
+  it("returns a redirect unchanged when the caller asks for manual redirects", async () => {
+    const response = await strict("https://public.example/redirect", { redirect: "manual" });
+    expect(response.status).toBe(302);
   });
 });

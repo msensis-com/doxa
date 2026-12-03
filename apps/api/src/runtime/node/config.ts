@@ -95,6 +95,7 @@ const serverSchema = z.object({
   PG_POOL_MAX: z.coerce.number().int().min(1).max(100).default(20),
   SHUTDOWN_GRACE_MS: z.coerce.number().int().min(0).max(115_000).default(110_000),
   STRICT_PUBLIC_FETCH: z.enum(["true", "false"]).default("true"),
+  STRICT_PUBLIC_FETCH_ALLOW: z.string().optional(),
 });
 
 /** Reads and checks the server settings. A missing or weak setting fails start-up. */

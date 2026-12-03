@@ -17,7 +17,7 @@ import { compressedImageSchema } from "../../../src/services/site-assets/image-c
 /** The real child, built as the server build builds it, and the real encoder. */
 
 // The Node build aliases cloudflare:workers to this shim. The tests do the same.
-vi.mock("cloudflare:workers", () => import("../../../src/runtime/node/workers-shim"));
+vi.mock("cloudflare:workers", () => import("@doxahq/platform/runtime/cloudflare-workers"));
 
 const apiRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const ORIGIN_KEY = "k".repeat(40);

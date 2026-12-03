@@ -4,8 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8791 --inspector-port 9233 --persist-to ../../.wrangler/state",
-    "deploy": "wrangler deploy",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -30,8 +28,7 @@
     "@cloudflare/workers-types": "^4.20260612.0",
     "@modelcontextprotocol/ext-tasks": "0.2.2",
     "typescript": "^5.9.3",
-    "vitest": "^2.1.9",
-    "wrangler": "^4.82.2"
+    "vitest": "^2.1.9"
   },
   "exports": {
     ".": "./src/index.ts",

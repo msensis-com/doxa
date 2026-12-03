@@ -1,4 +1,5 @@
 import { lookup as dnsLookup, type LookupAddress } from "node:dns";
+import { lookup as dnsLookupAsync } from "node:dns/promises";
 import { BlockList, isIP, type LookupFunction } from "node:net";
 import { Agent, buildConnector, setGlobalDispatcher } from "undici";
 
@@ -99,16 +100,85 @@ export function createPublicOnlyConnector(): buildConnector.connector {
 
 /**
  * Makes every `fetch` of this process strictly public, as the Worker's
- * `global_fetch_strictly_public` flag does, and sets that flag where
+ * `global_fetch_strictly_public` flag did, and sets that flag where
  * `@cloudflare/workers-oauth-provider` reads it. The provider fetches Client
  * ID Metadata Documents from URLs that clients choose, and needs this guard.
+ *
+ * On Node, an undici dispatcher checks each connection. Bun's fetch is not
+ * undici, so on Bun `fetch` itself is wrapped (`createStrictPublicFetch`).
+ * `allowedOrigins` are the other Doxa services on the private network.
  *
  * `strict-public-fetch-preload.ts` calls it before any other module loads.
  * The server then calls `assertStrictPublicFetch` before it serves requests.
  */
-export function installStrictPublicFetch(): void {
-  setGlobalDispatcher(new Agent({ connect: createPublicOnlyConnector() }));
+export function installStrictPublicFetch(allowedOrigins: readonly string[] = []): void {
+  if ("Bun" in globalThis) {
+    globalThis.fetch = createStrictPublicFetch(globalThis.fetch, allowedOrigins);
+  } else {
+    setGlobalDispatcher(new Agent({ connect: createPublicOnlyConnector() }));
+  }
   Reflect.set(globalThis, "Cloudflare", { compatibilityFlags: { global_fetch_strictly_public: true } });
+}
+
+const MAX_REDIRECTS = 20;
+
+/**
+ * A fetch that reaches only public addresses, except `allowedOrigins`. Each
+ * hop is checked: an IP literal must be public, and every DNS answer of a
+ * host name must be public. Redirects are followed here, so a public URL
+ * cannot redirect into the private network.
+ *
+ * The check resolves the name before fetch connects, so a DNS answer that
+ * changes in between (rebinding) is not caught; the runtime's DNS cache
+ * makes that window short. Undici on Node checks the connection itself.
+ */
+export function createStrictPublicFetch(
+  original: typeof fetch,
+  allowedOrigins: readonly string[] = [],
+  lookupAll: (hostname: string) => Promise<string[]> = defaultLookupAll,
+): typeof fetch {
+  const allowed = new Set(allowedOrigins.map((origin) => new URL(origin).origin));
+
+  const strict = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    let request = new Request(input, init);
+    const mode = request.redirect;
+    for (let hop = 0; ; hop++) {
+      const url = new URL(request.url);
+      if (allowed.has(url.origin)) return original(request);
+      await assertPublicTarget(url, lookupAll);
+
+      const response = await original(new Request(request, { redirect: "manual" }));
+      const location = response.headers.get("location");
+      if (mode === "manual" || response.status < 300 || response.status >= 400 || !location) return response;
+      if (mode === "error") throw new TypeError(`Redirect from ${url.origin} refused (redirect: "error").`);
+      if (hop >= MAX_REDIRECTS) throw new TypeError("Too many redirects.");
+
+      const next = new URL(location, url);
+      // 303, and 301/302 after a POST, continue as a GET without a body, as fetch does.
+      const asGet = response.status === 303 || ((response.status === 301 || response.status === 302) && request.method === "POST");
+      request = new Request(next, {
+        method: asGet ? "GET" : request.method,
+        headers: request.headers,
+        body: asGet || request.method === "GET" || request.method === "HEAD" ? undefined : await request.clone().arrayBuffer(),
+        redirect: "manual",
+        signal: request.signal,
+      });
+    }
+  };
+  return Object.assign(strict, { preconnect: (original as { preconnect?: unknown }).preconnect }) as typeof fetch;
+}
+
+async function assertPublicTarget(url: URL, lookupAll: (hostname: string) => Promise<string[]>): Promise<void> {
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
+  const host = url.hostname.replace(/^\[(.*)\]$/, "$1");
+  const addresses = isIP(host) !== 0 ? [host] : await lookupAll(host);
+  if (addresses.length === 0) throw new Error(`No address for ${host}.`);
+  const blocked = addresses.find((address) => !isPublicAddress(address));
+  if (blocked) throw new TypeError(`fetch failed: ${blockedError(host, blocked).message}`, { cause: blockedError(host, blocked) });
+}
+
+async function defaultLookupAll(hostname: string): Promise<string[]> {
+  return (await dnsLookupAsync(hostname, { all: true })).map(({ address }) => address);
 }
 
 /** Fails unless a fetch to 127.0.0.1 fails with the guard's error. */

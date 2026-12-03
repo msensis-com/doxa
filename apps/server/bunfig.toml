@@ -1,2 +1,6 @@
-# Libraries written for Workers import cloudflare:* modules at load time.
-preload = ["@doxahq/platform/runtime/cloudflare-modules"]
+# Libraries written for Workers import cloudflare:* modules at load time, and
+# the strict public fetch guard must exist before the OAuth provider loads.
+preload = [
+  "@doxahq/platform/runtime/cloudflare-modules",
+  "@doxahq/api/runtime/strict-public-fetch-preload",
+]

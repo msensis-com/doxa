@@ -70,11 +70,10 @@
     "./runtime/rpc-entrypoints": "./src/runtime/node/rpc-handler.ts",
     "./runtime/queue-names": "./src/runtime/node/queue-names.ts",
     "./runtime/image-worker-child": "./src/runtime/node/image-processing/child.ts",
-    "./runtime/request-router": "./src/runtime/node/request-router.ts"
+    "./runtime/request-router": "./src/runtime/node/request-router.ts",
+    "./runtime/strict-public-fetch-preload": "./src/runtime/node/strict-public-fetch-preload.ts"
   },
   "scripts": {
-    "dev": "wrangler dev --port 8787 --inspector-port 9230 --persist-to ../../.wrangler/state",
-    "deploy": "node ../../scripts/deploy/refuse-api-worker-deploy.mjs",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -119,7 +118,6 @@
     "@types/pg": "^8.15.6",
     "esbuild": "0.28.1",
     "typescript": "^5.9.3",
-    "vitest": "^2.1.9",
-    "wrangler": "^4.82.2"
+    "vitest": "^2.1.9"
   }
 }
