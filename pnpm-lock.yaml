@@ -148,6 +148,9 @@ importers:
       '@doxahq/mdx-runtime':
         specifier: workspace:*
         version: link:../../packages/mdx-runtime
+      '@doxahq/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@doxahq/site-config':
         specifier: workspace:*
         version: link:../../packages/site-config
@@ -159,16 +162,16 @@ importers:
         version: 0.9.12
       better-auth:
         specifier: ^1.6.17
-        version: 1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@25.9.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@25.9.2)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0))
+        version: 1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@25.9.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@25.9.2)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0))
       better-auth-cloudflare:
         specifier: ^0.3.0
-        version: 0.3.0(21fa5710c5dad669d2ad12f70f191aec)
+        version: 0.3.0(48fd3dd127867280e733abddfde992d7)
       diff:
         specifier: ^8.0.4
         version: 8.0.4
       drizzle-orm:
         specifier: ^0.45.2
-        version: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)
+        version: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)
       fflate:
         specifier: 0.8.2
         version: 0.8.2
@@ -540,7 +543,7 @@ importers:
         version: 16.4.0
       nitro:
         specifier: 3.0.260415-beta
-        version: 3.0.260415-beta(@vercel/blob@2.4.0)(chokidar@5.0.0)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))(ioredis@5.11.1)(jiti@2.7.0)(lru-cache@11.5.3)(miniflare@4.20260701.0)(rollup@4.61.1)(vite@7.3.5(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.22.4)(yaml@2.9.1))(wrangler@4.82.2(@cloudflare/workers-types@4.20260612.1))
+        version: 3.0.260415-beta(@vercel/blob@2.4.0)(chokidar@5.0.0)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))(ioredis@5.11.1)(jiti@2.7.0)(lru-cache@11.5.3)(miniflare@4.20260701.0)(rollup@4.61.1)(vite@7.3.5(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.22.4)(yaml@2.9.1))(wrangler@4.82.2(@cloudflare/workers-types@4.20260612.1))
       postcss:
         specifier: ^8.5.6
         version: 8.5.15
@@ -643,7 +646,7 @@ importers:
         version: 0.29.0(@babel/core@7.29.7)(@babel/runtime@7.29.7)(@modelcontextprotocol/client@2.3.1)(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5))(@modelcontextprotocol/server@2.3.1)(@tanstack/ai@0.42.0)(react@19.2.7)(rolldown@1.2.3)(zod@4.6.5)
       drizzle-orm:
         specifier: ^0.45.2
-        version: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)
+        version: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)
       zod:
         specifier: 'catalog:'
         version: 4.6.5
@@ -1083,10 +1086,10 @@ importers:
         version: link:../db
       better-auth:
         specifier: ^1.6.17
-        version: 1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@26.6.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@26.6.5)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0))
+        version: 1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@26.6.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@26.6.5)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0))
       better-auth-cloudflare:
         specifier: ^0.3.0
-        version: 0.3.0(d7b22a28ad8f5c38c979a99032d36518)
+        version: 0.3.0(6840787649ccb11a0acc97172be46b09)
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^4.20260612.0
@@ -1149,7 +1152,7 @@ importers:
     dependencies:
       drizzle-orm:
         specifier: ^0.45.2
-        version: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)
+        version: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)
       pg:
         specifier: ^8.21.0
         version: 8.21.0
@@ -1390,6 +1393,37 @@ importers:
       vitest:
         specifier: ^2.1.9
         version: 2.1.9(@edge-runtime/vm@3.2.0)(@types/node@26.6.5)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0)
+
+  packages/platform:
+    dependencies:
+      '@aws-sdk/client-s3':
+        specifier: 3.1147.0
+        version: 3.1147.0
+      bunqueue:
+        specifier: 2.9.24
+        version: 2.9.24(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5))
+      devalue:
+        specifier: 6.0.2
+        version: 6.0.2
+      ioredis:
+        specifier: 5.11.1
+        version: 5.11.1
+      pg:
+        specifier: ^8.21.0
+        version: 8.21.0
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^4.20260612.0
+        version: 4.20260702.1
+      '@types/bun':
+        specifier: ^1.3.14
+        version: 1.4.5
+      '@types/pg':
+        specifier: ^8.15.6
+        version: 8.20.0
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
 
   packages/site-config:
     dependencies:
@@ -3876,6 +3910,36 @@ packages:
     resolution: {integrity: sha512-e59MfWuSssj6DoQ96JCTqdW1AXT5/XtnTl0WWd6MU1Ka434fFUGGosCLJbGNySDhHGvxQWoRWK137FXYFkYNWw==}
     engines: {node: '>=20'}
 
+  '@msgpackr-extract/msgpackr-extract-darwin-arm64@3.0.7':
+    resolution: {integrity: sha512-2zPHLn+MuGJ6GP/5jDrwa9Jy0CI+D3Ibpvopf5SFfmc1G9gdofR4uB7YrJAAp4vodn/7iDOciyv8bgkRPLw7cA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@msgpackr-extract/msgpackr-extract-darwin-x64@3.0.7':
+    resolution: {integrity: sha512-of1miwFfEdgs5nythewsEoocfpbjzUf8PC996YDe3kAyv0ZJiMJs5NXlYhE6IdjxfNEPqUXj/BYBnpD8kRdfeQ==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@msgpackr-extract/msgpackr-extract-linux-arm64@3.0.7':
+    resolution: {integrity: sha512-jcRydYARTW0gX5idJhxV7m3KkRUD7KtZLYFF1ZY18HrPqpGY0TCqPUTJCwka2kVfVOwfKs3ZmlPSmQb4S6xj7w==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@msgpackr-extract/msgpackr-extract-linux-arm@3.0.7':
+    resolution: {integrity: sha512-aDPbiEkFHs3H68705JKxJ15IT41wFdvDhba1pL8ygfdoshboL5dsXtiu76/CqhLWYneE+9hwBE+0abqNOiQ4Bw==}
+    cpu: [arm]
+    os: [linux]
+
+  '@msgpackr-extract/msgpackr-extract-linux-x64@3.0.7':
+    resolution: {integrity: sha512-A9xOmARctmUvHrBj5GGzGAigsZFnqE4kld5oprX3PyPbkVALV4jwBc17gPZrhSOvnXQc81hE9K7S2hDUCgialA==}
+    cpu: [x64]
+    os: [linux]
+
+  '@msgpackr-extract/msgpackr-extract-win32-x64@3.0.7':
+    resolution: {integrity: sha512-PRBiOqK4mcR0rvm6nybO7pSOYRR2Zza0+43UK2IvbVGelzMqZViiZJmOWGuWOX678QKESO6YrHx36z43nSS6iQ==}
+    cpu: [x64]
+    os: [win32]
+
   '@napi-rs/wasm-runtime@1.2.2':
     resolution: {integrity: sha512-JfB4kuJQjaoHuCTseIINHtHWeJnvgEcxjwA5t/Y00ZgaOO1Crz3fjT/p8kT28zA/Caz7oiUMn3d6H2yOVCVwuw==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
@@ -6076,6 +6140,9 @@ packages:
   '@types/bun@1.3.14':
     resolution: {integrity: sha512-h1hFqFVcvAvD9j9K7ZW7vd82aSA+rTdznZa+5bwvCwqSB1jmmfLcbIWhOLx1/+boy/xmjgCs/OMUL8hRJSmnPw==}
 
+  '@types/bun@1.4.5':
+    resolution: {integrity: sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q==}
+
   '@types/cors@2.8.19':
     resolution: {integrity: sha512-mFNylyeyqN93lfe/9CSxOGREz8cpzAhH+E93xJ4xWQf62V8sQ/24reV2nyzUWM6H6Xji+GGHpkbLe7pVoUEskg==}
 
@@ -6741,11 +6808,24 @@ packages:
   bun-types@1.3.14:
     resolution: {integrity: sha512-4N0ig0fEomHt5R0KCFWjovxow98rIoRwKolrYdCcknNwMekCXRnWEUvgu5soYV8QXtVsrUD8B95MBOZGPvr6KQ==}
 
+  bun-types@1.4.5:
+    resolution: {integrity: sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg==}
+
   bundle-require@5.1.0:
     resolution: {integrity: sha512-3WrrOuZiyaaZPWiEt4G3+IffISVC9HYlWueJEBWED4ZH4aIAC2PnkdnuRrR94M+w6yGWn4AglWtJtBI8YqvgoA==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
     peerDependencies:
       esbuild: '>=0.18'
+
+  bunqueue@2.9.24:
+    resolution: {integrity: sha512-9lwDna1zBNpya4GJgd2UVMjobtbpxUHM45Oa2iLN0TnK8h2YnBawNFSS19eWSXXLSBsdxLiXvlbMy4AGQoG4Hw==}
+    engines: {bun: '>=1.4.0'}
+    hasBin: true
+    peerDependencies:
+      '@modelcontextprotocol/sdk': ^1.26.0
+    peerDependenciesMeta:
+      '@modelcontextprotocol/sdk':
+        optional: true
 
   bytes@3.1.0:
     resolution: {integrity: sha512-zauLjrfCG+xvoyaqLoV8bLVXXNGC4JqlxFCutSDWA6fJrTo2ZuvLYTqZ7aHBLZSMOopbzwv8f+wZcVzfVTI2Dg==}
@@ -8720,6 +8800,13 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
+  msgpackr-extract@3.0.7:
+    resolution: {integrity: sha512-/dOQboWnkR1cjm88XyH/cGSivECGgyQu3814+bNUAq5wACQC8Ya/CViB9WApvWJ5Hya/JJQQmUeBFOZj8MLjGA==}
+    hasBin: true
+
+  msgpackr@1.12.1:
+    resolution: {integrity: sha512-4EUH9tQHnMmEgzW/MdAP0KIfa1T9AF+htl0ffe2n5vb2EKn9y2co8ccpgWko6S52Jy1PQZKwRnx5/KkYjtd9MQ==}
+
   multimatch@5.0.0:
     resolution: {integrity: sha512-ypMKuglUrZUD99Tk2bUQ+xNQj43lPEfAeX2o9cTteAmShXy2VHDJpuwu1o0xqoKCt9jLVAvwyFKdLTPXKAfJyA==}
     engines: {node: '>=10'}
@@ -8839,6 +8926,10 @@ packages:
     peerDependenciesMeta:
       encoding:
         optional: true
+
+  node-gyp-build-optional-packages@5.2.2:
+    resolution: {integrity: sha512-s+w+rBWnpTMwSFbaE0UXsRlg7hU4FjekKU4eyAih5T8nJuNZT1nNsskXpxmeqSK9UzkBl6UgRlnKc8hz8IEqOw==}
+    hasBin: true
 
   node-gyp-build@4.8.4:
     resolution: {integrity: sha512-LA4ZjwlnUblHVgq0oBF3Jl/6h/Nvs5fzBLwdEF4nuxnFdsfajde4WfxtJr3CaiH+F6ewcIB/q4jQ4UzPyid+CQ==}
@@ -11327,12 +11418,12 @@ snapshots:
     optionalDependencies:
       '@cloudflare/workers-types': 4.20260612.1
 
-  '@better-auth/drizzle-adapter@1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))':
+  '@better-auth/drizzle-adapter@1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))':
     dependencies:
       '@better-auth/core': 1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0)
       '@better-auth/utils': 0.4.1
     optionalDependencies:
-      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)
+      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)
 
   '@better-auth/kysely-adapter@1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(kysely@0.29.2)':
     dependencies:
@@ -12795,6 +12886,24 @@ snapshots:
     dependencies:
       '@modelcontextprotocol/core': 2.3.1
       zod: 4.6.5
+
+  '@msgpackr-extract/msgpackr-extract-darwin-arm64@3.0.7':
+    optional: true
+
+  '@msgpackr-extract/msgpackr-extract-darwin-x64@3.0.7':
+    optional: true
+
+  '@msgpackr-extract/msgpackr-extract-linux-arm64@3.0.7':
+    optional: true
+
+  '@msgpackr-extract/msgpackr-extract-linux-arm@3.0.7':
+    optional: true
+
+  '@msgpackr-extract/msgpackr-extract-linux-x64@3.0.7':
+    optional: true
+
+  '@msgpackr-extract/msgpackr-extract-win32-x64@3.0.7':
+    optional: true
 
   '@napi-rs/wasm-runtime@1.2.2(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)':
     dependencies:
@@ -15178,6 +15287,10 @@ snapshots:
     dependencies:
       bun-types: 1.3.14
 
+  '@types/bun@1.4.5':
+    dependencies:
+      bun-types: 1.4.5
+
   '@types/cors@2.8.19':
     dependencies:
       '@types/node': 25.9.2
@@ -15931,12 +16044,12 @@ snapshots:
 
   basic-ftp@5.3.1: {}
 
-  better-auth-cloudflare@0.3.0(21fa5710c5dad669d2ad12f70f191aec):
+  better-auth-cloudflare@0.3.0(48fd3dd127867280e733abddfde992d7):
     dependencies:
-      '@better-auth/drizzle-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))
+      '@better-auth/drizzle-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))
       '@cloudflare/workers-types': 4.20260612.1
-      better-auth: 1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@25.9.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@25.9.2)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0))
-      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)
+      better-auth: 1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@25.9.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@25.9.2)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0))
+      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)
       mime: 4.1.0
       zod: 4.6.5
     transitivePeerDependencies:
@@ -15969,12 +16082,12 @@ snapshots:
       - sql.js
       - sqlite3
 
-  better-auth-cloudflare@0.3.0(d7b22a28ad8f5c38c979a99032d36518):
+  better-auth-cloudflare@0.3.0(6840787649ccb11a0acc97172be46b09):
     dependencies:
-      '@better-auth/drizzle-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))
+      '@better-auth/drizzle-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))
       '@cloudflare/workers-types': 4.20260612.1
-      better-auth: 1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@26.6.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@26.6.5)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0))
-      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)
+      better-auth: 1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@26.6.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@26.6.5)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0))
+      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)
       mime: 4.1.0
       zod: 4.6.5
     transitivePeerDependencies:
@@ -16007,10 +16120,10 @@ snapshots:
       - sql.js
       - sqlite3
 
-  better-auth@1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@25.9.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@25.9.2)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0)):
+  better-auth@1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@25.9.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@25.9.2)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0)):
     dependencies:
       '@better-auth/core': 1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0)
-      '@better-auth/drizzle-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))
+      '@better-auth/drizzle-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))
       '@better-auth/kysely-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(kysely@0.29.2)
       '@better-auth/memory-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)
       '@better-auth/mongo-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)
@@ -16029,7 +16142,7 @@ snapshots:
     optionalDependencies:
       '@tanstack/react-start': 1.168.61(crossws@0.4.10(srvx@1.0.8))(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
       drizzle-kit: 0.31.10
-      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)
+      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)
       next: 16.3.3(@types/node@25.9.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       pg: 8.21.0
       react: 19.2.7
@@ -16039,10 +16152,10 @@ snapshots:
       - '@cloudflare/workers-types'
       - '@opentelemetry/api'
 
-  better-auth@1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@26.6.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@26.6.5)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0)):
+  better-auth@1.6.17(@cloudflare/workers-types@4.20260612.1)(@tanstack/react-start@1.168.61(crossws@0.4.10(srvx@1.0.8))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))(next@16.3.3(@types/node@26.6.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@2.1.9(@edge-runtime/vm@3.2.0)(@types/node@26.6.5)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0)):
     dependencies:
       '@better-auth/core': 1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0)
-      '@better-auth/drizzle-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))
+      '@better-auth/drizzle-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))
       '@better-auth/kysely-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)(kysely@0.29.2)
       '@better-auth/memory-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)
       '@better-auth/mongo-adapter': 1.6.17(@better-auth/core@1.6.17(@better-auth/utils@0.4.1)(@better-fetch/fetch@1.3.0)(@cloudflare/workers-types@4.20260612.1)(better-call@1.3.6(zod@4.6.5))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.4.1)
@@ -16061,7 +16174,7 @@ snapshots:
     optionalDependencies:
       '@tanstack/react-start': 1.168.61(crossws@0.4.10(srvx@1.0.8))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.2.3)(rollup@4.61.1)(vite@7.3.5(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
       drizzle-kit: 0.31.10
-      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)
+      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)
       next: 16.3.3(@types/node@26.6.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       pg: 8.21.0
       react: 19.2.7
@@ -16135,10 +16248,21 @@ snapshots:
     dependencies:
       '@types/node': 25.9.2
 
+  bun-types@1.4.5:
+    dependencies:
+      '@types/node': 25.9.2
+      undici-types: 8.9.0
+
   bundle-require@5.1.0(esbuild@0.27.7):
     dependencies:
       esbuild: 0.27.7
       load-tsconfig: 0.2.5
+
+  bunqueue@2.9.24(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5)):
+    dependencies:
+      msgpackr: 1.12.1
+    optionalDependencies:
+      '@modelcontextprotocol/sdk': 1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5)
 
   bytes@3.1.0: {}
 
@@ -16382,9 +16506,9 @@ snapshots:
     transitivePeerDependencies:
       - '@noble/hashes'
 
-  db0@0.3.4(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)):
+  db0@0.3.4(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)):
     optionalDependencies:
-      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)
+      drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)
 
   debounce-fn@6.0.0:
     dependencies:
@@ -16491,11 +16615,11 @@ snapshots:
       esbuild: 0.25.12
       tsx: 4.22.4
 
-  drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0):
+  drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0):
     optionalDependencies:
       '@cloudflare/workers-types': 4.20260612.1
       '@types/pg': 8.20.0
-      bun-types: 1.3.14
+      bun-types: 1.4.5
       kysely: 0.29.2
       pg: 8.21.0
 
@@ -18528,6 +18652,22 @@ snapshots:
 
   ms@2.1.3: {}
 
+  msgpackr-extract@3.0.7:
+    dependencies:
+      node-gyp-build-optional-packages: 5.2.2
+    optionalDependencies:
+      '@msgpackr-extract/msgpackr-extract-darwin-arm64': 3.0.7
+      '@msgpackr-extract/msgpackr-extract-darwin-x64': 3.0.7
+      '@msgpackr-extract/msgpackr-extract-linux-arm': 3.0.7
+      '@msgpackr-extract/msgpackr-extract-linux-arm64': 3.0.7
+      '@msgpackr-extract/msgpackr-extract-linux-x64': 3.0.7
+      '@msgpackr-extract/msgpackr-extract-win32-x64': 3.0.7
+    optional: true
+
+  msgpackr@1.12.1:
+    optionalDependencies:
+      msgpackr-extract: 3.0.7
+
   multimatch@5.0.0:
     dependencies:
       '@types/minimatch': 3.0.5
@@ -18618,11 +18758,11 @@ snapshots:
 
   nf3@0.3.23: {}
 
-  nitro@3.0.260415-beta(@vercel/blob@2.4.0)(chokidar@5.0.0)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))(ioredis@5.11.1)(jiti@2.7.0)(lru-cache@11.5.3)(miniflare@4.20260701.0)(rollup@4.61.1)(vite@7.3.5(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.22.4)(yaml@2.9.1))(wrangler@4.82.2(@cloudflare/workers-types@4.20260612.1)):
+  nitro@3.0.260415-beta(@vercel/blob@2.4.0)(chokidar@5.0.0)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))(ioredis@5.11.1)(jiti@2.7.0)(lru-cache@11.5.3)(miniflare@4.20260701.0)(rollup@4.61.1)(vite@7.3.5(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.22.4)(yaml@2.9.1))(wrangler@4.82.2(@cloudflare/workers-types@4.20260612.1)):
     dependencies:
       consola: 3.4.2
       crossws: 0.4.10(srvx@0.11.16)
-      db0: 0.3.4(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))
+      db0: 0.3.4(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))
       env-runner: 0.1.16(miniflare@4.20260701.0)(wrangler@4.82.2(@cloudflare/workers-types@4.20260612.1))
       h3: 2.0.1-rc.20(crossws@0.4.10(srvx@0.11.16))
       hookable: 6.1.1
@@ -18633,7 +18773,7 @@ snapshots:
       rolldown: 1.2.3
       srvx: 0.11.16
       unenv: 2.0.0-rc.24
-      unstorage: 2.0.0-alpha.7(@vercel/blob@2.4.0)(chokidar@5.0.0)(db0@0.3.4(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)))(ioredis@5.11.1)(lru-cache@11.5.3)(ofetch@2.0.0-alpha.3)
+      unstorage: 2.0.0-alpha.7(@vercel/blob@2.4.0)(chokidar@5.0.0)(db0@0.3.4(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)))(ioredis@5.11.1)(lru-cache@11.5.3)(ofetch@2.0.0-alpha.3)
     optionalDependencies:
       jiti: 2.7.0
       rollup: 4.61.1
@@ -18677,6 +18817,11 @@ snapshots:
   node-fetch@2.6.9:
     dependencies:
       whatwg-url: 5.0.0
+
+  node-gyp-build-optional-packages@5.2.2:
+    dependencies:
+      detect-libc: 2.1.2
+    optional: true
 
   node-gyp-build@4.8.4: {}
 
@@ -20391,11 +20536,11 @@ snapshots:
       vite: 7.3.5(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)
     optional: true
 
-  unstorage@2.0.0-alpha.7(@vercel/blob@2.4.0)(chokidar@5.0.0)(db0@0.3.4(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0)))(ioredis@5.11.1)(lru-cache@11.5.3)(ofetch@2.0.0-alpha.3):
+  unstorage@2.0.0-alpha.7(@vercel/blob@2.4.0)(chokidar@5.0.0)(db0@0.3.4(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0)))(ioredis@5.11.1)(lru-cache@11.5.3)(ofetch@2.0.0-alpha.3):
     optionalDependencies:
       '@vercel/blob': 2.4.0
       chokidar: 5.0.0
-      db0: 0.3.4(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.3.14)(kysely@0.29.2)(pg@8.21.0))
+      db0: 0.3.4(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260612.1)(@types/pg@8.20.0)(bun-types@1.4.5)(kysely@0.29.2)(pg@8.21.0))
       ioredis: 5.11.1
       lru-cache: 11.5.3
       ofetch: 2.0.0-alpha.3

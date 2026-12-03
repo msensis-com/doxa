@@ -50,6 +50,24 @@ services:
       timeout: 3s
       retries: 3
 
+  # Queue broker (queues, cron schedules, job state), stored in Postgres.
+  bunqueue:
+    build: infra/bunqueue
+    image: doxa-bunqueue:2.9.24
+    container_name: doxa-platform-bunqueue
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      BUNQUEUE_POSTGRES_URL: postgresql://doxa:doxa@postgres:5432/doxa
+      BUNQUEUE_POSTGRES_NAMESPACE: bunqueue
+      BUNQUEUE_BROKER_ID: local-1
+      AUTH_TOKENS: ${DOXA_BUNQUEUE_TOKEN:-doxa-local-bunqueue-token}
+    ports:
+      - "127.0.0.1:${DOXA_BUNQUEUE_PORT:-6789}:6789"
+      - "127.0.0.1:${DOXA_BUNQUEUE_HTTP_PORT:-6790}:6790"
+
 volumes:
   doxa_postgres_data:
   doxa_silo_data:

@@ -2,8 +2,7 @@ import { fileURLToPath } from "node:url";
 import { Redis } from "ioredis";
 import type { Env } from "../../env";
 import { BridgeClient, createBridgedBindings } from "./bindings/bridge-bindings";
-import { S3R2Bucket, createR2S3Client } from "./bindings/r2-s3-bucket";
-import { ValkeyKvNamespace } from "./bindings/valkey-kv-namespace";
+import { S3R2Bucket, ValkeyKvNamespace, createS3Client } from "@doxahq/platform/storage";
 import { createValkeyCronLock } from "./cron-lease";
 import type { WithCronLock } from "./cron";
 import { ProcessImageWorker } from "./image-processing/process-image-worker";
@@ -88,7 +87,7 @@ interface OpenBucket {
 
 async function openDocsBucket(source: DocsBucketSource): Promise<OpenBucket> {
   if (source.kind === "s3") {
-    const client = createR2S3Client(source);
+    const client = createS3Client(source);
     return {
       bucket: new S3R2Bucket(client, source.bucket),
       close: async () => client.destroy(),

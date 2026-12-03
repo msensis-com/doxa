@@ -1,21 +1,17 @@
 /**
- * Integration tests of the Node bindings against real servers. They run only
- * when the server URLs are set, for example:
+ * Integration tests of the storage adapters against real servers. They run
+ * only when the server URLs are set. `pnpm test:integration` points them at
+ * the local compose stack (`docker compose up -d valkey silo`).
  *
- *   # Valkey in cluster mode, as ElastiCache Serverless runs it: CROSSSLOT applies.
+ * The cluster-slot test needs Valkey in cluster mode; set VALKEY_TEST_CLUSTER=1:
  *   docker run -d --rm --name doxa-valkey-test -p 6390:6379 valkey/valkey:8.1-alpine valkey-server --cluster-enabled yes
  *   docker exec doxa-valkey-test valkey-cli CLUSTER ADDSLOTSRANGE 0 16383
- *   docker exec doxa-valkey-test valkey-cli CLUSTER INFO   # wait for cluster_state:ok
- *   docker run -d --rm -p 9000:9000 -e MINIO_ROOT_USER=test -e MINIO_ROOT_PASSWORD=testtesttest minio/minio server /data
- *   VALKEY_TEST_URL=redis://localhost:6390 S3_TEST_ENDPOINT=http://localhost:9000 \
- *     S3_TEST_ACCESS_KEY_ID=test S3_TEST_SECRET_ACCESS_KEY=testtesttest pnpm exec vitest run tests/runtime
  */
 import { randomUUID } from "node:crypto";
 import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { Redis } from "ioredis";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { S3R2Bucket } from "../../../src/runtime/node/bindings/r2-s3-bucket";
-import { ValkeyKvNamespace } from "../../../src/runtime/node/bindings/valkey-kv-namespace";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { S3R2Bucket, ValkeyKvNamespace } from "../src/storage";
 
 const valkeyUrl = process.env.VALKEY_TEST_URL;
 const s3Endpoint = process.env.S3_TEST_ENDPOINT;
@@ -34,7 +30,7 @@ describe.skipIf(!valkeyUrl)("ValkeyKvNamespace", () => {
     await valkey.quit();
   });
 
-  it("keeps every key of a namespace in one cluster slot", async () => {
+  it.skipIf(process.env.VALKEY_TEST_CLUSTER !== "1")("keeps every key of a namespace in one cluster slot", async () => {
     await kv.put("a", "1");
     await kv.put("b/c", "2", { metadata: { m: 1 } });
     await kv.delete("a");

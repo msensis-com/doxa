@@ -14,23 +14,31 @@ const MAX_DELETE_KEYS = 1000;
 const DEFAULT_LIST_LIMIT = 1000;
 
 export interface S3BucketConfig {
-  /** https://<account-id>.r2.cloudflarestorage.com */
+  /** The S3 endpoint, for example http://silo:9000. */
   endpoint: string;
   bucket: string;
   accessKeyId: string;
   secretAccessKey: string;
+  /** Silo accepts any region. Default: us-east-1. */
+  region?: string;
+  /**
+   * Bucket in the path, not in the host name. Default: true, because a
+   * compose host name such as `silo` has no per-bucket subdomains.
+   */
+  forcePathStyle?: boolean;
 }
 
-export function createR2S3Client(config: S3BucketConfig): S3Client {
+export function createS3Client(config: S3BucketConfig): S3Client {
   return new S3Client({
-    region: "auto",
+    region: config.region ?? "us-east-1",
     endpoint: config.endpoint,
+    forcePathStyle: config.forcePathStyle ?? true,
     credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
   });
 }
 
 /**
- * The `R2Bucket` binding over the R2 S3 API, for the Node server. It covers
+ * The `R2Bucket` interface over the S3 API (Silo in a self-hosted stack). It covers
  * what the API uses: `get`, `head`, `put`, `delete` and `list` with prefix,
  * limit and cursor. Conditional and ranged requests and multipart uploads
  * throw, so a new use fails loudly in tests instead of acting differently.

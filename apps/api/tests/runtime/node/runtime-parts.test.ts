@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Agent, request } from "undici";
 import { Redis } from "ioredis";
 import { BackgroundTasks } from "../../../src/runtime/node/background-tasks";
-import { ValkeyKvNamespace } from "../../../src/runtime/node/bindings/valkey-kv-namespace";
+import { ValkeyKvNamespace } from "@doxahq/platform/storage";
 import { readApiVars, readServerConfig } from "../../../src/runtime/node/config";
 import {
   BLOCKED_ADDRESS_CODE,

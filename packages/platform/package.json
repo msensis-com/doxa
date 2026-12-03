@@ -1,0 +1,31 @@
+{
+  "name": "@doxahq/platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted platform services for the Bun runtime: object storage on S3 (Silo), key-value, locks and caches on Valkey, and queues, schedules and durable workflows on bunqueue.",
+  "type": "module",
+  "exports": {
+    "./storage": "./src/storage/index.ts",
+    "./queue": "./src/queue/index.ts",
+    "./workflow": "./src/workflow/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "test:integration": "BUNQUEUE_TEST_TOKEN=${BUNQUEUE_TEST_TOKEN:-doxa-local-bunqueue-token} DATABASE_TEST_URL=${DATABASE_TEST_URL:-postgresql://doxa:doxa@localhost:5432/doxa} VALKEY_TEST_URL=${VALKEY_TEST_URL:-redis://127.0.0.1:${DOXA_VALKEY_PORT:-6379}} S3_TEST_ENDPOINT=${S3_TEST_ENDPOINT:-http://127.0.0.1:9000} S3_TEST_ACCESS_KEY_ID=${S3_TEST_ACCESS_KEY_ID:-doxa-local} S3_TEST_SECRET_ACCESS_KEY=${S3_TEST_SECRET_ACCESS_KEY:-doxa-local-secret} bun test"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1147.0",
+    "bunqueue": "2.9.24",
+    "devalue": "6.0.2",
+    "ioredis": "5.11.1",
+    "pg": "^8.21.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260612.0",
+    "@types/bun": "^1.3.14",
+    "@types/pg": "^8.15.6",
+    "typescript": "^5.9.3"
+  }
+}

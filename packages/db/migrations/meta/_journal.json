@@ -386,6 +386,13 @@
       "when": 1795963481799,
       "tag": "0054_docs_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796303550521,
+      "tag": "0055_workflows",
+      "breakpoints": true
     }
   ]
 }
