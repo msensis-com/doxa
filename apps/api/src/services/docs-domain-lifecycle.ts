@@ -6,10 +6,10 @@ import {
   type DocsDomainProvisioningState,
 } from "../repositories/docs-domains";
 import {
-  CloudflareCustomHostnameError,
-  createCloudflareCustomHostnamesClient,
-  type CloudflareCustomHostnamesClient,
-} from "./cloudflare-custom-hostnames";
+  CustomHostnameError,
+  createCustomHostnamesClient,
+  type CustomHostnamesClient,
+} from "./custom-hostnames";
 import type { DocsDomainLimitPolicy } from "./docs-domain-limit-policy";
 import { planSeamsFromEnv } from "./billing/plan-seams";
 import { domainNotifierFromEnv, type DomainNotifier } from "./email/notifications";
@@ -37,8 +37,7 @@ interface DocsDomainLifecycleDependencies {
 
 export class DocsDomainLifecycleService {
   private readonly domains: DocsDomainsRepository;
-  private readonly customHostnames: CloudflareCustomHostnamesClient | null;
-  private readonly customHostnamesConfigurationError: DocsDomainProvisioningError | null;
+  private readonly customHostnames: CustomHostnamesClient | null;
   private readonly customDomainCnameTarget: string | null;
   private readonly routingProbe: DocsDomainRoutingProbe;
   private readonly domainLimitPolicy: DocsDomainLimitPolicy;
@@ -49,9 +48,7 @@ export class DocsDomainLifecycleService {
   constructor(env: Env, dependencies: DocsDomainLifecycleDependencies = {}) {
     this.domains = new DocsDomainsRepository(env);
     this.officialDocsProjectId = env.DOXA_OFFICIAL_DOCS_PROJECT_ID;
-    const customHostnames = createCustomHostnamesClient(env);
-    this.customHostnames = customHostnames.client;
-    this.customHostnamesConfigurationError = customHostnames.configurationError;
+    this.customHostnames = createCustomHostnamesClient({ cnameTarget: env.DOCS_CUSTOM_DOMAIN_CNAME_TARGET });
     this.customDomainCnameTarget = normalizeOptionalHostname(env.DOCS_CUSTOM_DOMAIN_CNAME_TARGET);
     this.routingProbe = createDocsDomainRoutingProbe();
     this.domainLimitPolicy = dependencies.domainLimitPolicy ?? planSeamsFromEnv(env).docsDomainLimit;
@@ -59,7 +56,7 @@ export class DocsDomainLifecycleService {
     this.analytics = dependencies.analytics ?? productAnalyticsOf(env);
   }
 
-  /** False in an environment without Cloudflare custom hostnames, such as local development. */
+  /** False in an environment without a custom domain CNAME target, such as local development. */
   get canCheckCustomDomains(): boolean {
     return this.customHostnames !== null;
   }
@@ -87,15 +84,6 @@ export class DocsDomainLifecycleService {
       officialDocsProjectId: this.officialDocsProjectId,
       customDomainLimit,
     });
-    if (this.customHostnamesConfigurationError) {
-      await this.domains.deleteForProject({
-        userId: input.userId,
-        projectId: input.projectId,
-        domainId: domain.id,
-      });
-      throw this.customHostnamesConfigurationError;
-    }
-
     if (!this.customHostnames) return this.withDnsRecord(domain);
 
     try {
@@ -127,10 +115,10 @@ export class DocsDomainLifecycleService {
     if (!domain) return null;
     if (!domain.provider || !domain.providerHostnameId) return this.withDnsRecord(domain);
 
-    if (this.customHostnamesConfigurationError) throw this.customHostnamesConfigurationError;
-    if (!this.customHostnames) throw createMissingCloudflareConfigError();
+    if (!this.customHostnames) throw createMissingCustomDomainConfigError();
 
-    const provisioning = await this.customHostnames.get(domain.providerHostnameId);
+    // By host name: a row from the Cloudflare era holds a Cloudflare ID here.
+    const provisioning = await this.customHostnames.get(domain.hostname);
     const routing = await this.checkRoutingIfReady(domain.hostname, provisioning);
     const refreshed = await this.applyProvisioningOrThrow({
       userId: input.userId,
@@ -174,12 +162,11 @@ export class DocsDomainLifecycleService {
       throw new DocsDomainProvisioningError("Doxa-managed domains cannot be deleted.", 400);
     }
 
-    if (domain.provider === "cloudflare" && domain.providerHostnameId) {
-      if (this.customHostnamesConfigurationError) throw this.customHostnamesConfigurationError;
-      if (!this.customHostnames) throw createMissingCloudflareConfigError();
+    if (domain.provider && domain.providerHostnameId) {
+      if (!this.customHostnames) throw createMissingCustomDomainConfigError();
 
       try {
-        await this.customHostnames.delete(domain.providerHostnameId);
+        await this.customHostnames.delete(domain.hostname);
       } catch (err) {
         throw toDocsDomainProvisioningError(err);
       }
@@ -189,22 +176,21 @@ export class DocsDomainLifecycleService {
   }
 
   /**
-   * Removes every Cloudflare custom hostname of a project before the project
-   * is deleted. The domain rows stay: the project delete removes them.
+   * Releases every provisioned custom hostname of a project before the
+   * project is deleted. The domain rows stay: the project delete removes them.
    */
   async releaseCustomHostnamesForProject(input: { userId: string; projectId: string }): Promise<void> {
     const domains = (await this.domains.listForProject(input)) ?? [];
     const provisioned = domains.filter(
-      (domain) => domain.provider === "cloudflare" && domain.providerHostnameId,
+      (domain) => domain.provider && domain.providerHostnameId,
     );
     if (provisioned.length === 0) return;
 
-    if (this.customHostnamesConfigurationError) throw this.customHostnamesConfigurationError;
-    if (!this.customHostnames) throw createMissingCloudflareConfigError();
+    if (!this.customHostnames) throw createMissingCustomDomainConfigError();
 
     for (const domain of provisioned) {
       try {
-        await this.customHostnames.delete(domain.providerHostnameId as string);
+        await this.customHostnames.delete(domain.hostname);
       } catch (err) {
         throw toDocsDomainProvisioningError(err);
       }
@@ -266,14 +252,13 @@ export function getDocsDomainProvisioningStatus(err: DocsDomainProvisioningError
 
 /**
  * SEC-032: the message goes to the dashboard and to agents, so it is one of
- * a fixed set. Cloudflare's own error text and any other error's text stay
- * in the server log only.
+ * a fixed set. Any error's own text stays in the server log only.
  */
 function toDocsDomainProvisioningError(err: unknown): DocsDomainProvisioningError {
   if (err instanceof DocsDomainProvisioningError) return err;
   if (err instanceof CreateCustomDocsDomainError) throw err;
   console.error("Docs domain provisioning failed.", toSafeErrorLog(err));
-  if (err instanceof CloudflareCustomHostnameError) {
+  if (err instanceof CustomHostnameError) {
     const status = err.status ?? 502;
     return new DocsDomainProvisioningError(providerErrorMessage(status), status);
   }
@@ -295,31 +280,9 @@ function providerErrorMessage(status: number): string {
   return GENERIC_PROVISIONING_MESSAGE;
 }
 
-function createCustomHostnamesClient(env: Env): {
-  client: CloudflareCustomHostnamesClient | null;
-  configurationError: DocsDomainProvisioningError | null;
-} {
-  try {
-    return {
-      client: createCloudflareCustomHostnamesClient({
-        apiToken: env.CLOUDFLARE_API_TOKEN,
-        zoneId: env.CLOUDFLARE_ZONE_ID,
-        sslMethod: env.CLOUDFLARE_CUSTOM_HOSTNAME_SSL_METHOD,
-        minTlsVersion: env.CLOUDFLARE_CUSTOM_HOSTNAME_MIN_TLS_VERSION,
-      }),
-      configurationError: null,
-    };
-  } catch (err) {
-    return {
-      client: null,
-      configurationError: toDocsDomainProvisioningError(err),
-    };
-  }
-}
-
-function createMissingCloudflareConfigError(): DocsDomainProvisioningError {
+function createMissingCustomDomainConfigError(): DocsDomainProvisioningError {
   return new DocsDomainProvisioningError(
-    "Cloudflare custom hostname provisioning is not configured for this environment.",
+    "Custom domains are not configured for this environment (DOCS_CUSTOM_DOMAIN_CNAME_TARGET).",
     503,
   );
 }

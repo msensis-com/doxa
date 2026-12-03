@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   CODEC_CONTENT_TYPE,
-  ORIGIN_KEY_HEADER,
+  INTERNAL_KEY_HEADER,
   callRemote,
 } from "@doxahq/api-bridge";
 import * as esbuild from "esbuild";
@@ -151,7 +151,7 @@ describe("compressImage over the origin RPC", () => {
   const rpc = (args: readonly unknown[], env: Partial<Env>) => {
     const handler = createRpcHandler({
       env: env as Env,
-      originKey: ORIGIN_KEY,
+      internalKey: ORIGIN_KEY,
       createExecutionContext: () => ({}) as ExecutionContext,
       entrypoints: API_ENTRYPOINTS,
     });
@@ -159,7 +159,7 @@ describe("compressImage over the origin RPC", () => {
       {
         fetch: (request) => handler(request),
         url: "http://origin/__rpc/AgentActionsApi/compressImage",
-        keyHeader: ORIGIN_KEY_HEADER,
+        keyHeader: INTERNAL_KEY_HEADER,
         key: ORIGIN_KEY,
       },
       args,
@@ -202,7 +202,7 @@ describe("compressImage over the origin RPC", () => {
   test("still needs the origin key", async () => {
     const handler = createRpcHandler({
       env: {} as Env,
-      originKey: ORIGIN_KEY,
+      internalKey: ORIGIN_KEY,
       createExecutionContext: () => ({}) as ExecutionContext,
     });
     const response = await handler(

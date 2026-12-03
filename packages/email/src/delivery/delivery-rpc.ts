@@ -5,7 +5,7 @@ export interface EmailQueueMessage {
   readonly deliveryId: string;
 }
 
-/** A delivery that the `doxa-email` Worker now owns until it records the attempt. */
+/** A delivery that the email consumer now owns until it records the attempt. */
 export interface ClaimedEmailDelivery {
   readonly id: string;
   readonly kind: string;
@@ -31,8 +31,8 @@ export interface EmailAttemptOutcome {
 }
 
 /**
- * The RPC that `doxa-api` exposes to `doxa-email`. The API owns the database;
- * the email Worker owns rendering and the provider binding.
+ * What the API gives the email consumer. The API owns the database; the
+ * consumer owns rendering and the SMTP transport.
  */
 export interface EmailDeliveryRpc {
   /** Returns `null` when the row is gone, already claimed, finished, or suppressed. */

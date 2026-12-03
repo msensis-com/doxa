@@ -626,7 +626,8 @@ export const docsDomainRoutingStatusSchema = z.enum([
   "healthy",
   "failed",
 ]);
-export const docsDomainProviderSchema = z.enum(["cloudflare"]);
+/** `cloudflare`: rows from the Cloudflare custom hostname era, still readable. `caddy`: on-demand TLS. */
+export const docsDomainProviderSchema = z.enum(["cloudflare", "caddy"]);
 
 export const docsDomainOwnershipVerificationSchema = z.object({
   type: z.string().nullable(),

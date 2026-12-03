@@ -4,8 +4,8 @@ import type { Env } from "../../env";
 import { EmailDeliveryService } from "./email-delivery-service";
 
 /**
- * RPC entrypoint for the `doxa-email` Worker (service binding `API`,
- * entrypoint `EmailDeliveryApi`). Only that Worker binds to it.
+ * The API side of the email consumer (`apps/server/src/email`), which
+ * calls it in the same process. Nothing else calls it.
  */
 export class EmailDeliveryApi extends WorkerEntrypoint<Env> implements EmailDeliveryRpc {
   claimEmailDelivery(deliveryId: string): Promise<ClaimedEmailDelivery | null> {

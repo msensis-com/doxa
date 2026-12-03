@@ -10,17 +10,19 @@ import type { SvgCleaner } from "./services/site-assets/image-content";
 import type { BillingPaymentsBinding } from "./services/billing/payments-port";
 import type { ProductAnalyticsBinding } from "./services/analytics/product-analytics";
 
+/** A queue producer: the part of a queue the API sends with (bunqueue through `@doxahq/platform/queue`). */
+export interface MessageQueue<Body> {
+  send(body: Body, options?: { delaySeconds?: number }): Promise<unknown>;
+  sendBatch(messages: Iterable<{ body: Body; delaySeconds?: number }>, options?: { delaySeconds?: number }): Promise<unknown>;
+}
+
 export interface Env extends AuthEnv, AnalyticsEnv {
   DOCS_CACHE_INVALIDATOR?: DocsCacheInvalidationRpc;
   PRERENDER_QUEUE?: PrerenderQueueRpc;
   DOCS_BUCKET: R2Bucket;
-  GENERATION_QUEUE: Queue<GenerateJobMessage>;
-  /** Producer for the `doxa-email` Worker. Optional so that Workers without email still start. */
-  EMAIL_QUEUE?: Queue<EmailQueueMessage>;
-  /** Account of Cloudflare Email Service, for the hourly suppression sync. */
-  CLOUDFLARE_ACCOUNT_ID?: string;
-  /** Secret: an API token with read access to Email Sending suppressions. */
-  CLOUDFLARE_EMAIL_API_TOKEN?: string;
+  GENERATION_QUEUE: MessageQueue<GenerateJobMessage>;
+  /** Producer of the email queue, which the email consumer in `apps/server` reads. Optional so that tests without email still run. */
+  EMAIL_QUEUE?: MessageQueue<EmailQueueMessage>;
   AGENT_CONTAINER?: AgentContainerBinding;
   /**
    * Mints short-lived Anthropic tokens for generations. Only the Node origin
@@ -103,12 +105,12 @@ export interface Env extends AuthEnv, AnalyticsEnv {
   DOXA_OFFICIAL_DOCS_PROJECT_ID?: string;
   DOCS_RENDERER_BASE_URL?: string;
   DOCS_PREVIEW_GATE_ENABLED?: string;
+  /**
+   * The host name that custom domains point their CNAME at: the docs host
+   * behind Caddy. Without it, custom domains are stored but never verified.
+   */
   DOCS_CUSTOM_DOMAIN_CNAME_TARGET?: string;
   DOXA_RENDERER_RELEASE_ID?: string;
-  CLOUDFLARE_API_TOKEN?: string;
-  CLOUDFLARE_ZONE_ID?: string;
-  CLOUDFLARE_CUSTOM_HOSTNAME_SSL_METHOD?: string;
-  CLOUDFLARE_CUSTOM_HOSTNAME_MIN_TLS_VERSION?: string;
   GITHUB_APP_ID?: string;
   GITHUB_APP_SLUG?: string;
   GITHUB_APP_PRIVATE_KEY?: string;

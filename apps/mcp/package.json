@@ -32,5 +32,9 @@
     "typescript": "^5.9.3",
     "vitest": "^2.1.9",
     "wrangler": "^4.82.2"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./env": "./src/mcp-env.ts"
   }
 }

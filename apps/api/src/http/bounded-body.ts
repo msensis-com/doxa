@@ -63,7 +63,7 @@ async function readBody(
 async function readBefore(
   reader: ReadableStreamDefaultReader<Uint8Array>,
   deadlineMs: number | null,
-): Promise<ReadableStreamReadResult<Uint8Array>> {
+): Promise<Awaited<ReturnType<ReadableStreamDefaultReader<Uint8Array>["read"]>>> {
   if (deadlineMs === null) return reader.read();
   const remaining = deadlineMs - Date.now();
   if (remaining <= 0) throw new RequestBodyTimeout();

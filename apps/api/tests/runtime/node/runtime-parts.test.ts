@@ -66,49 +66,43 @@ describe("ValkeyKvNamespace", () => {
 
 describe("server config", () => {
   const base = {
-    ORIGIN_SHARED_SECRET: STRONG,
-    BRIDGE_URL: "https://api.doxa.so",
-    BRIDGE_SHARED_SECRET: STRONG,
-    VALKEY_URL: "rediss://cache.example:6379",
-    R2_ENDPOINT: "https://account.r2.cloudflarestorage.com",
-    R2_BUCKET: "doxa-docs-artifacts-enam",
-    R2_ACCESS_KEY_ID: "id",
-    R2_SECRET_ACCESS_KEY: "secret",
+    INTERNAL_SHARED_SECRET: STRONG,
+    VALKEY_URL: "redis://valkey:6379",
+    S3_ENDPOINT: "http://silo:9000",
+    S3_BUCKET: "doxa-docs",
+    S3_ACCESS_KEY_ID: "id",
+    S3_SECRET_ACCESS_KEY: "secret",
+    BUNQUEUE_TOKEN: "broker-token",
   };
 
-  it("reads production settings with safe defaults", () => {
+  it("reads the settings with safe defaults", () => {
     expect(readServerConfig(base)).toEqual({
       host: "127.0.0.1",
       port: 8786,
-      originKey: STRONG,
-      bridge: { baseUrl: "https://api.doxa.so", key: STRONG },
-      valkeyUrl: "rediss://cache.example:6379",
+      internalKey: STRONG,
+      valkeyUrl: "redis://valkey:6379",
       docsBucket: {
-        kind: "s3",
-        endpoint: "https://account.r2.cloudflarestorage.com",
-        bucket: "doxa-docs-artifacts-enam",
+        endpoint: "http://silo:9000",
+        bucket: "doxa-docs",
         accessKeyId: "id",
         secretAccessKey: "secret",
+        region: undefined,
       },
+      broker: { host: "127.0.0.1", port: 6789, token: "broker-token" },
+      docsService: undefined,
+      workerService: undefined,
+      trustProxy: false,
       pgPoolMax: 20,
       shutdownGraceMs: 110_000,
       strictPublicFetch: true,
     });
   });
 
-  it("fails start-up on a weak key or a missing R2 setting", () => {
-    expect(() => readServerConfig({ ...base, ORIGIN_SHARED_SECRET: "short" })).toThrow(/ORIGIN_SHARED_SECRET/);
-    expect(() => readServerConfig({ ...base, R2_BUCKET: undefined })).toThrow(/R2_BUCKET is required/);
+  it("fails start-up on a weak key or a missing storage setting", () => {
+    expect(() => readServerConfig({ ...base, INTERNAL_SHARED_SECRET: "short" })).toThrow(/INTERNAL_SHARED_SECRET/);
+    expect(() => readServerConfig({ ...base, S3_BUCKET: undefined })).toThrow();
+    expect(() => readServerConfig({ ...base, BUNQUEUE_TOKEN: undefined })).toThrow();
     expect(() => readServerConfig({ ...base, SHUTDOWN_GRACE_MS: "200000" })).toThrow();
-  });
-
-  it("reads the release ID that the deploy sets, and refuses anything else", () => {
-    expect(readServerConfig(base).releaseId).toBeUndefined();
-    expect(readServerConfig({ ...base, DOXA_RELEASE_ID: "0123456789ab" }).releaseId).toBe("0123456789ab");
-    expect(readServerConfig({ ...base, DOXA_RELEASE_ID: "0123456789ab-dirty-20261126-101500" }).releaseId).toBe(
-      "0123456789ab-dirty-20261126-101500",
-    );
-    expect(() => readServerConfig({ ...base, DOXA_RELEASE_ID: "main" })).toThrow(/DOXA_RELEASE_ID/);
   });
 
   it("listens on loopback unless HOST names another IP address", () => {
@@ -119,20 +113,17 @@ describe("server config", () => {
     }
   });
 
-  it("reads the local docs bucket settings for development", () => {
+  it("reads the service URLs and trusts the proxy only when told to", () => {
     const config = readServerConfig({
       ...base,
-      DOCS_BUCKET_SOURCE: "local",
-      WRANGLER_CONFIG_PATH: "/repo/apps/api/wrangler.json",
-      WRANGLER_PERSIST_PATH: "/repo/.wrangler/state/v3",
+      DOCS_SERVICE_URL: "http://docs:8790",
+      WORKER_SERVICE_URL: "http://worker:8791",
+      TRUST_PROXY: "true",
       STRICT_PUBLIC_FETCH: "false",
     });
-
-    expect(config.docsBucket).toEqual({
-      kind: "local",
-      wranglerConfigPath: "/repo/apps/api/wrangler.json",
-      persistPath: "/repo/.wrangler/state/v3",
-    });
+    expect(config.docsService).toEqual({ baseUrl: "http://docs:8790" });
+    expect(config.workerService).toEqual({ baseUrl: "http://worker:8791" });
+    expect(config.trustProxy).toBe(true);
     expect(config.strictPublicFetch).toBe(false);
   });
 });
@@ -152,15 +143,14 @@ describe("API vars", () => {
   it("keeps server-only settings out of the API env", () => {
     const vars = readApiVars({
       ...required,
-      ORIGIN_SHARED_SECRET: "o".repeat(40),
-      BRIDGE_SHARED_SECRET: "b".repeat(40),
-      R2_SECRET_ACCESS_KEY: "secret",
-      AWS_CONTAINER_CREDENTIALS_RELATIVE_URI: "/v2/credentials/x",
+      INTERNAL_SHARED_SECRET: "o".repeat(40),
+      S3_SECRET_ACCESS_KEY: "secret",
+      BUNQUEUE_TOKEN: "broker-token",
       HOST: "127.0.0.1",
       WEB_ORIGIN: "https://doxa.so",
     });
 
-    for (const name of ["ORIGIN_SHARED_SECRET", "BRIDGE_SHARED_SECRET", "R2_SECRET_ACCESS_KEY", "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI", "HOST"]) {
+    for (const name of ["INTERNAL_SHARED_SECRET", "S3_SECRET_ACCESS_KEY", "BUNQUEUE_TOKEN", "HOST"]) {
       expect(name in vars, name).toBe(false);
     }
     expect(vars.WEB_ORIGIN).toBe("https://doxa.so");

@@ -1,9 +1,6 @@
-import { CloudflareSuppressionSource, type EmailSuppressionSource } from "@doxahq/email";
-import type { DbEnv } from "@doxahq/db";
-import type { Env } from "../../env";
-import { EmailSuppressionsRepository } from "../../repositories/email-deliveries";
+import type { EmailSuppressionSource } from "@doxahq/email";
 import type { EmailSuppressionStore } from "./email-delivery-store";
-import { consoleEmailLog, type EmailLog } from "./email-log";
+import type { EmailLog } from "./email-log";
 
 /** Enough for 20,000 entries in one run; the next run goes on from the start. */
 const MAX_PAGES_PER_RUN = 20;
@@ -17,22 +14,11 @@ export interface EmailSuppressionSyncDeps {
 /**
  * Copies the provider's permanent suppressions into `email_suppressions`
  * (email spec §9.1). Doxa then keeps the list after a provider swap. It only
- * adds addresses: removing one is a manual decision.
+ * adds addresses: removing one is a manual decision. The SMTP provider has no
+ * suppression API, so no source is wired up today.
  */
 export class EmailSuppressionSync {
   constructor(private readonly deps: EmailSuppressionSyncDeps) {}
-
-  /** `null` when the provider's API is not configured. */
-  static fromEnv(env: Pick<Env, "CLOUDFLARE_ACCOUNT_ID" | "CLOUDFLARE_EMAIL_API_TOKEN"> & DbEnv): EmailSuppressionSync | null {
-    const accountId = env.CLOUDFLARE_ACCOUNT_ID?.trim();
-    const apiToken = env.CLOUDFLARE_EMAIL_API_TOKEN?.trim();
-    if (!accountId || !apiToken) return null;
-    return new EmailSuppressionSync({
-      source: new CloudflareSuppressionSource({ accountId, apiToken }),
-      suppressions: EmailSuppressionsRepository.fromEnv(env),
-      log: consoleEmailLog,
-    });
-  }
 
   async run(): Promise<number> {
     let cursor: string | null = null;

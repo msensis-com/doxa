@@ -1,57 +1,46 @@
-import { ORIGIN_KEY_HEADER, secretsMatch } from "@doxahq/api-bridge";
-import { z } from "zod";
 import type { Env } from "../../env";
 import { runScheduledJobs } from "../../scheduled";
 import { BackgroundTasks } from "./background-tasks";
-
-const cronTickSchema = z.object({ scheduledTime: z.number().int().nonnegative() });
 
 export type RunJobs = (scheduledTime: number, env: Env, context: ExecutionContext) => void;
 
 /** Runs `work` while this process holds the cron lock. Resolves false, without running it, when another holds it. */
 export type WithCronLock = (env: Env, work: () => Promise<void>) => Promise<boolean>;
 
-export interface CronHandlerDeps {
+/** The API's cron schedule: every 5 minutes, as the Worker's cron trigger ran. */
+export const API_CRON = "*/5 * * * *";
+
+export interface CronTickDeps {
   env: Env;
-  originKey: string;
   /** Process-wide work that shutdown waits for. */
   tasks: BackgroundTasks;
   /** Runs the jobs of one tick. Tests replace it. */
   runJobs?: RunJobs;
-  /** The lock that one tick holds, so two tasks never run the jobs at once (see `cron-lease.ts`). */
+  /** The lock that one tick holds, so two processes never run the jobs at once (see `cron-lease.ts`). */
   withLock: WithCronLock;
 }
 
+export type CronTickResult = "ran" | "skipped: previous tick still running" | "skipped: another process holds the lock";
+
 /**
- * Serves `POST /__cron`: the edge Worker's 5-minute tick. It answers at once
- * with 202 and runs the jobs in the background. A tick is skipped when the
- * previous tick still runs here, or when another task holds the lock.
+ * Runs the jobs of one 5-minute tick (the broker's cron schedule calls it).
+ * A tick is skipped when the previous tick still runs here, or when another
+ * process holds the lock.
  */
-export function createCronHandler(deps: CronHandlerDeps): (request: Request) => Promise<Response> {
+export function createCronTick(deps: CronTickDeps): (scheduledTime: number) => Promise<CronTickResult> {
   const runJobs = deps.runJobs ?? runScheduledJobs;
-  const withLock = deps.withLock;
-  let running: Promise<void> | null = null;
+  let running = false;
 
-  return async (request) => {
-    if (request.method !== "POST") return new Response("Method not allowed.", { status: 405 });
-    if (!secretsMatch(request.headers.get(ORIGIN_KEY_HEADER), deps.originKey)) {
-      return new Response("Unauthorized.", { status: 401 });
-    }
-    const tick = cronTickSchema.safeParse(await request.json().catch(() => null));
-    if (!tick.success) return new Response("The body must be { scheduledTime }.", { status: 400 });
-
-    if (running) return Response.json({ status: "skipped", reason: "previous tick still running" }, { status: 202 });
-
-    const { scheduledTime } = tick.data;
-    running = withLock(deps.env, () => runTick(scheduledTime, deps.env, runJobs))
-      .then((ran) => {
-        if (!ran) console.info("Cron tick skipped: another task runs the jobs.");
-      })
+  return async (scheduledTime) => {
+    if (running) return "skipped: previous tick still running";
+    running = true;
+    const tick = deps
+      .withLock(deps.env, () => runTick(scheduledTime, deps.env, runJobs))
       .finally(() => {
-        running = null;
+        running = false;
       });
-    deps.tasks.track(running);
-    return Response.json({ status: "started" }, { status: 202 });
+    deps.tasks.track(tick);
+    return (await tick) ? "ran" : "skipped: another process holds the lock";
   };
 }
 

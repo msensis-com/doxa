@@ -19,11 +19,11 @@ export {
   type EmailProviderName,
 } from "./provider-registry";
 export {
-  CLOUDFLARE_PROVIDER,
-  CloudflareEmailTransport,
-  type CloudflareEmailBuilder,
-  type CloudflareSendEmailBinding,
-} from "./providers/cloudflare/cloudflare-email-transport";
+  SMTP_PROVIDER,
+  SmtpEmailTransport,
+  classifySmtpError,
+  type SmtpSender,
+} from "./providers/smtp/smtp-email-transport";
 export { LOG_PROVIDER, LogEmailTransport, type LogEmailTransportOptions } from "./providers/log-email-transport";
 export {
   emailFailed,
@@ -59,7 +59,3 @@ export type {
   SuppressionPage,
   SuppressionReason,
 } from "./suppressions/suppression-source";
-export {
-  CloudflareSuppressionSource,
-  type CloudflareSuppressionSourceOptions,
-} from "./providers/cloudflare/cloudflare-suppression-source";

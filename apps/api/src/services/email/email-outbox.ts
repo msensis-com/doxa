@@ -41,7 +41,7 @@ export interface EmailOutboxDeps {
 /**
  * The producer side of the email pipeline (email spec §9.2). It checks the
  * props, records the delivery, and sends its ID to the email queue. It loads
- * no React: rendering happens in the `doxa-email` Worker.
+ * no React: rendering happens in the email consumer (`apps/server`).
  */
 export class EmailOutbox {
   constructor(private readonly deps: EmailOutboxDeps) {}

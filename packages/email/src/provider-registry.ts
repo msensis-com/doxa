@@ -1,6 +1,6 @@
 import { EmailConfigurationError, requireSetting, type EmailEnv } from "./config";
-import { CloudflareEmailTransport } from "./providers/cloudflare/cloudflare-email-transport";
 import { LogEmailTransport } from "./providers/log-email-transport";
+import { SmtpEmailTransport } from "./providers/smtp/smtp-email-transport";
 import type { EmailTransport } from "./transport";
 
 interface EmailProviderDefinition {
@@ -14,8 +14,8 @@ interface EmailProviderDefinition {
  * To switch providers, change `EMAIL_PROVIDER`. Feature code does not change.
  */
 export const EMAIL_PROVIDERS = {
-  cloudflare: {
-    create: (env) => new CloudflareEmailTransport(requireSetting(env.EMAIL, "the EMAIL send_email binding")),
+  smtp: {
+    create: (env) => SmtpEmailTransport.fromUrl(requireSetting(env.SMTP_URL, "SMTP_URL")),
   },
   log: {
     create: () => new LogEmailTransport(),

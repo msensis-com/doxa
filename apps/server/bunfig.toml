@@ -1,0 +1,2 @@
+# Libraries written for Workers import cloudflare:* modules at load time.
+preload = ["@doxahq/platform/runtime/cloudflare-modules"]

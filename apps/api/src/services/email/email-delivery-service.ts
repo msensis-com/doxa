@@ -22,8 +22,8 @@ export interface EmailDeliveryServiceDeps {
 const DOXA_PROVIDER = "doxa";
 
 /**
- * The API side of one delivery attempt (email spec §9.3). The `doxa-email`
- * Worker claims a row, sends it, and records the result here.
+ * The API side of one delivery attempt (email spec §9.3). The email
+ * consumer claims a row, sends it, and records the result here.
  */
 export class EmailDeliveryService {
   constructor(private readonly deps: EmailDeliveryServiceDeps) {}

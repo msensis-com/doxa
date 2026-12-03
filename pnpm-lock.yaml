@@ -216,28 +216,6 @@ importers:
         specifier: ^4.82.2
         version: 4.100.0(@cloudflare/workers-types@4.20260612.1)
 
-  apps/api-edge:
-    dependencies:
-      '@doxahq/api-bridge':
-        specifier: workspace:*
-        version: link:../../packages/api-bridge
-      '@doxahq/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-    devDependencies:
-      '@cloudflare/workers-types':
-        specifier: ^4.20260612.0
-        version: 4.20260702.1
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vitest:
-        specifier: ^2.1.9
-        version: 2.1.9(@edge-runtime/vm@3.2.0)(@types/node@26.6.5)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0)
-      wrangler:
-        specifier: ^4.82.2
-        version: 4.107.0(@cloudflare/workers-types@4.20260702.1)
-
   apps/docs-dispatcher:
     dependencies:
       '@doxahq/contracts':
@@ -587,25 +565,6 @@ importers:
         specifier: 4.82.2
         version: 4.82.2(@cloudflare/workers-types@4.20260612.1)
 
-  apps/email-worker:
-    dependencies:
-      '@doxahq/email':
-        specifier: workspace:*
-        version: link:../../packages/email
-    devDependencies:
-      '@cloudflare/workers-types':
-        specifier: ^4.20260612.0
-        version: 4.20260702.1
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vitest:
-        specifier: ^2.1.9
-        version: 2.1.9(@edge-runtime/vm@3.2.0)(@types/node@26.6.5)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0)
-      wrangler:
-        specifier: ^4.82.2
-        version: 4.107.0(@cloudflare/workers-types@4.20260702.1)
-
   apps/mcp:
     dependencies:
       '@cloudflare/workers-oauth-provider':
@@ -691,6 +650,37 @@ importers:
       wrangler:
         specifier: 4.107.0
         version: 4.107.0(@cloudflare/workers-types@4.20260702.1)
+
+  apps/server:
+    dependencies:
+      '@doxahq/api':
+        specifier: workspace:*
+        version: link:../api
+      '@doxahq/email':
+        specifier: workspace:*
+        version: link:../../packages/email
+      '@doxahq/mcp':
+        specifier: workspace:*
+        version: link:../mcp
+      '@doxahq/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
+      ioredis:
+        specifier: 5.11.1
+        version: 5.11.1
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: 4.20260612.1
+        version: 4.20260612.1
+      '@types/bun':
+        specifier: ^1.3.14
+        version: 1.4.5
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.9
+        version: 2.1.9(@edge-runtime/vm@3.2.0)(@types/node@26.6.5)(jsdom@30.1.1(@noble/hashes@2.2.0))(lightningcss@1.33.0)
 
   apps/try-proxy:
     dependencies:
@@ -1303,6 +1293,9 @@ importers:
 
   packages/email:
     dependencies:
+      nodemailer:
+        specifier: ^7.0.13
+        version: 7.0.13
       react:
         specifier: ^19.2.7
         version: 19.2.7
@@ -1319,6 +1312,9 @@ importers:
       '@react-email/ui':
         specifier: 6.11.1
         version: 6.11.1(@types/node@26.6.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@types/nodemailer':
+        specifier: ^8.0.2
+        version: 8.0.2
       '@types/react':
         specifier: ^19.2.17
         version: 19.2.17
@@ -6188,6 +6184,9 @@ packages:
   '@types/node@26.6.5':
     resolution: {integrity: sha512-uMzsv9stDdofIZBx4UGh4Z9ZgXnGC9seRDscilBcTHAeOFk67MZg/k9bWVfO+bk4qZmG+l52hRnLwUiH2LnJTg==}
 
+  '@types/nodemailer@8.0.2':
+    resolution: {integrity: sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA==}
+
   '@types/pg@8.20.0':
     resolution: {integrity: sha512-bEPFOaMAHTEP1EzpvHTbmwR8UsFyHSKsRisLIHVMXnpNefSbGA1bD6CVy+qKjGSqmZqNqBDV2azOBo8TgkcVow==}
 
@@ -8938,6 +8937,10 @@ packages:
   node-releases@2.0.47:
     resolution: {integrity: sha512-Uzmd6LXpouKo8EUK68IjH4+E01w/hXyV3R3g/geCJo+rXLNfh1xucB+LOzYEOQPSiUK3h/xZf0cQGcSsmyL2Og==}
     engines: {node: '>=18'}
+
+  nodemailer@7.0.13:
+    resolution: {integrity: sha512-PNDFSJdP+KFgdsG3ZzMXCgquO7I6McjY2vlqILjtJd0hy8wEvtugS9xKRF2NWlPNGxvLCXlTNIae4serI7dinw==}
+    engines: {node: '>=6.0.0'}
 
   nopt@8.1.0:
     resolution: {integrity: sha512-ieGu42u/Qsa4TFktmaKEwM6MQH0pOWnaB3htzh0JRtx84+Mebc0cbZYN5bC+6WTZ4+77xrL9Pn5m7CV6VIkV7A==}
@@ -15337,6 +15340,10 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
+  '@types/nodemailer@8.0.2':
+    dependencies:
+      '@types/node': 25.9.2
+
   '@types/pg@8.20.0':
     dependencies:
       '@types/node': 25.9.2
@@ -18826,6 +18833,8 @@ snapshots:
   node-gyp-build@4.8.4: {}
 
   node-releases@2.0.47: {}
+
+  nodemailer@7.0.13: {}
 
   nopt@8.1.0:
     dependencies:

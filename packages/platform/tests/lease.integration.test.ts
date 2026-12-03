@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { Redis } from "ioredis";
-import { createValkeyStateStore, withValkeyLease } from "../src/storage";
+import { ValkeyRateLimit, createValkeyStateStore, withValkeyLease } from "../src/storage";
 import { uniqueName, valkeyUrl } from "./helpers";
 
 describe.skipIf(!valkeyUrl)("withValkeyLease", () => {
@@ -57,6 +57,21 @@ describe.skipIf(!valkeyUrl)("createValkeyStateStore", () => {
       expect(await store.get("leases")).toEqual([{ id: "a", expiresAt: 1 }]);
       expect(await store.delete("leases")).toBe(true);
       expect(await store.get("leases")).toBeUndefined();
+    } finally {
+      await valkey.quit();
+    }
+  });
+});
+
+describe.skipIf(!valkeyUrl)("ValkeyRateLimit", () => {
+  it("allows the budget of a window, then refuses, per key", async () => {
+    const valkey = new Redis(valkeyUrl ?? "");
+    try {
+      const limiter = new ValkeyRateLimit(valkey, uniqueName("limit"), { limit: 2, periodSeconds: 60 });
+      const results = [];
+      for (let i = 0; i < 3; i += 1) results.push((await limiter.limit({ key: "1.2.3.4" })).success);
+      expect(results).toEqual([true, true, false]);
+      expect((await limiter.limit({ key: "5.6.7.8" })).success).toBe(true);
     } finally {
       await valkey.quit();
     }

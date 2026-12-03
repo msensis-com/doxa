@@ -1,5 +1,6 @@
 import { assertStrongSecret } from "@doxahq/api-bridge";
 import { z } from "zod";
+import type { S3BucketConfig } from "@doxahq/platform/storage";
 import type { Env } from "../../env";
 
 /** Env keys that hold bindings. Everything else in `Env` is a string variable. */
@@ -45,54 +46,55 @@ const apiVarsSchema = z
   })
   .catchall(z.string());
 
-/** Where the docs bucket comes from: R2 over S3 in AWS, the local Wrangler state in development. */
-export type DocsBucketSource =
-  | { kind: "s3"; endpoint: string; bucket: string; accessKeyId: string; secretAccessKey: string }
-  | { kind: "local"; wranglerConfigPath: string; persistPath: string };
+export interface ServiceTarget {
+  /** Base URL of the service on the internal network, for example http://docs:8790. */
+  baseUrl: string;
+}
 
 export interface NodeServerConfig {
-  /**
-   * Address to listen on. The loopback address by default: cloudflared in the
-   * same task is the only client. A local container run sets 0.0.0.0.
-   */
+  /** Address to listen on. 0.0.0.0 in a container; the reverse proxy is the only public client. */
   host: string;
   port: number;
-  originKey: string;
-  bridge: { baseUrl: string; key: string };
+  /** The key of internal calls between the Doxa services (INTERNAL_SHARED_SECRET). */
+  internalKey: string;
   valkeyUrl: string;
-  docsBucket: DocsBucketSource;
+  docsBucket: S3BucketConfig;
+  broker: { host: string; port: number; token: string };
+  /** The docs service: cache invalidation, warm status and prerendering. */
+  docsService?: ServiceTarget;
+  /** The worker service: the agent container of inline generation and container control. */
+  workerService?: ServiceTarget;
+  /**
+   * Trust X-Forwarded-For and X-Forwarded-Proto/Host from the reverse proxy.
+   * Only true when the API port is reachable from the proxy alone.
+   */
+  trustProxy: boolean;
   pgPoolMax: number;
   /** How long shutdown waits for open requests and background tasks. */
   shutdownGraceMs: number;
-  /** Refuse fetches to non-public addresses, as the production Worker does. Off in local development. */
+  /** Refuse fetches to non-public addresses. Off in local development. */
   strictPublicFetch: boolean;
-  /** The release that this origin runs (DOXA_RELEASE_ID, set by the deploy). Unset in development. */
-  releaseId?: string;
 }
 
 const serverSchema = z.object({
   HOST: z.union([z.ipv4(), z.ipv6()]).default("127.0.0.1"),
   PORT: z.coerce.number().int().min(1).max(65535).default(8786),
-  ORIGIN_SHARED_SECRET: z.string(),
-  BRIDGE_URL: z.url(),
-  BRIDGE_SHARED_SECRET: z.string(),
+  INTERNAL_SHARED_SECRET: z.string(),
   VALKEY_URL: z.string().regex(/^rediss?:\/\//, "VALKEY_URL must start with redis:// or rediss://"),
+  S3_ENDPOINT: z.url(),
+  S3_BUCKET: z.string().min(1),
+  S3_ACCESS_KEY_ID: z.string().min(1),
+  S3_SECRET_ACCESS_KEY: z.string().min(1),
+  S3_REGION: z.string().min(1).optional(),
+  BUNQUEUE_HOST: z.string().min(1).default("127.0.0.1"),
+  BUNQUEUE_PORT: z.coerce.number().int().min(1).max(65535).default(6789),
+  BUNQUEUE_TOKEN: z.string().min(1),
+  DOCS_SERVICE_URL: z.url().optional(),
+  WORKER_SERVICE_URL: z.url().optional(),
+  TRUST_PROXY: z.enum(["true", "false"]).default("false"),
   PG_POOL_MAX: z.coerce.number().int().min(1).max(100).default(20),
-  // ECS gives 120 s after SIGTERM. Keep a margin for the process to exit.
   SHUTDOWN_GRACE_MS: z.coerce.number().int().min(0).max(115_000).default(110_000),
   STRICT_PUBLIC_FETCH: z.enum(["true", "false"]).default("true"),
-  DOCS_BUCKET_SOURCE: z.enum(["s3", "local"]).default("s3"),
-  R2_ENDPOINT: z.url().optional(),
-  R2_BUCKET: z.string().optional(),
-  R2_ACCESS_KEY_ID: z.string().optional(),
-  R2_SECRET_ACCESS_KEY: z.string().optional(),
-  WRANGLER_CONFIG_PATH: z.string().optional(),
-  WRANGLER_PERSIST_PATH: z.string().optional(),
-  // The image tag rule of scripts/deploy/lib/api-deploy.mjs: a commit, and a time stamp for a tree with changes.
-  DOXA_RELEASE_ID: z
-    .string()
-    .regex(/^[0-9a-f]{12}(?:-dirty-\d{8}-\d{6})?$/, "DOXA_RELEASE_ID must be a release ID such as 0123456789ab")
-    .optional(),
 });
 
 /** Reads and checks the server settings. A missing or weak setting fails start-up. */
@@ -101,42 +103,29 @@ export function readServerConfig(source: Record<string, string | undefined>): No
   return {
     host: parsed.HOST,
     port: parsed.PORT,
-    originKey: assertStrongSecret("ORIGIN_SHARED_SECRET", parsed.ORIGIN_SHARED_SECRET),
-    bridge: {
-      baseUrl: parsed.BRIDGE_URL,
-      key: assertStrongSecret("BRIDGE_SHARED_SECRET", parsed.BRIDGE_SHARED_SECRET),
-    },
+    internalKey: assertStrongSecret("INTERNAL_SHARED_SECRET", parsed.INTERNAL_SHARED_SECRET),
     valkeyUrl: parsed.VALKEY_URL,
-    docsBucket: docsBucketSourceOf(parsed),
+    docsBucket: {
+      endpoint: parsed.S3_ENDPOINT,
+      bucket: parsed.S3_BUCKET,
+      accessKeyId: parsed.S3_ACCESS_KEY_ID,
+      secretAccessKey: parsed.S3_SECRET_ACCESS_KEY,
+      region: parsed.S3_REGION,
+    },
+    broker: { host: parsed.BUNQUEUE_HOST, port: parsed.BUNQUEUE_PORT, token: parsed.BUNQUEUE_TOKEN },
+    docsService: parsed.DOCS_SERVICE_URL ? { baseUrl: parsed.DOCS_SERVICE_URL } : undefined,
+    workerService: parsed.WORKER_SERVICE_URL ? { baseUrl: parsed.WORKER_SERVICE_URL } : undefined,
+    trustProxy: parsed.TRUST_PROXY === "true",
     pgPoolMax: parsed.PG_POOL_MAX,
     shutdownGraceMs: parsed.SHUTDOWN_GRACE_MS,
     strictPublicFetch: parsed.STRICT_PUBLIC_FETCH === "true",
-    releaseId: parsed.DOXA_RELEASE_ID,
-  };
-}
-
-function docsBucketSourceOf(parsed: z.infer<typeof serverSchema>): DocsBucketSource {
-  if (parsed.DOCS_BUCKET_SOURCE === "local") {
-    return {
-      kind: "local",
-      wranglerConfigPath: required(parsed.WRANGLER_CONFIG_PATH, "WRANGLER_CONFIG_PATH"),
-      persistPath: required(parsed.WRANGLER_PERSIST_PATH, "WRANGLER_PERSIST_PATH"),
-    };
-  }
-  return {
-    kind: "s3",
-    endpoint: required(parsed.R2_ENDPOINT, "R2_ENDPOINT"),
-    bucket: required(parsed.R2_BUCKET, "R2_BUCKET"),
-    accessKeyId: required(parsed.R2_ACCESS_KEY_ID, "R2_ACCESS_KEY_ID"),
-    secretAccessKey: required(parsed.R2_SECRET_ACCESS_KEY, "R2_SECRET_ACCESS_KEY"),
   };
 }
 
 /**
  * Reads the API variables. Strings only: bindings come from the runtime.
- * The server's own settings (the shared keys, R2 and Valkey credentials) and
- * the AWS and ECS variables of the task stay out: the API code gets only
- * what the Worker would get.
+ * The server's own settings (the shared key, S3, Valkey and broker
+ * credentials) stay out: the API code gets only its own variables.
  */
 export function readApiVars(source: Record<string, unknown>): ApiVars {
   const vars = apiVarsSchema.parse(
@@ -182,10 +171,5 @@ function assertNoDevelopmentFlags(vars: Record<string, string | undefined>): voi
 const SERVER_ONLY_VARIABLES: ReadonlySet<string> = new Set(Object.keys(serverSchema.shape));
 
 function isServerOnlyVariable(name: string): boolean {
-  return SERVER_ONLY_VARIABLES.has(name) || name.startsWith("AWS_") || name.startsWith("ECS_");
-}
-
-function required(value: string | undefined, name: string): string {
-  if (!value) throw new Error(`${name} is required.`);
-  return value;
+  return SERVER_ONLY_VARIABLES.has(name);
 }

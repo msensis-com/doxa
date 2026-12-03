@@ -10,7 +10,7 @@ import { PreviewCheckSweeper } from "./services/doxabot/preview-check-sweep";
 import { DoxabotQueueOutboxPublisher } from "./services/doxabot/queue-outbox";
 import { cleanUpWebhookDeliveriesFromEnv } from "./services/doxabot/webhook-delivery-cleanup";
 import { EmailDeliverySweeper } from "./services/email/email-delivery-sweeper";
-import { EmailSuppressionSync, isFirstCronRunOfHour } from "./services/email/email-suppression-sync";
+import { isFirstCronRunOfHour } from "./services/email/email-suppression-sync";
 import { purgeAgentLiveEvents } from "./services/agent-live/agent-live-purge";
 import { AgentSignupPurge } from "./services/agent-signup/agent-signup-purge";
 import { isAgentSignupEnabled } from "./services/agent-signup/agent-signup-config";
@@ -44,8 +44,6 @@ export function runScheduledJobs(scheduledTime: number, env: Env, context: Execu
   if (isFirstCronRunOfHour(scheduledTime)) run(runWebhookDeliveryCleanup(env));
   const emailSweeper = EmailDeliverySweeper.fromEnv(env);
   if (emailSweeper) run(emailSweeper.run());
-  const suppressionSync = isFirstCronRunOfHour(scheduledTime) ? EmailSuppressionSync.fromEnv(env) : null;
-  if (suppressionSync) run(suppressionSync.run());
   if (resolveOAuthConfig(env).configured) {
     run(OAuthDataPurge.fromEnv(env).run());
   }

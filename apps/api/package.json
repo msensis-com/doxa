@@ -65,12 +65,15 @@
     "./tests/support/branch-content-fixture": "./tests/support/branch-content-fixture.ts",
     "./tests/support/in-memory-project-access": "./tests/support/in-memory-project-access.ts",
     "./tests/support/memory-r2-bucket": "./tests/support/memory-r2-bucket.ts",
-    "./utils/project-docs-urls": "./src/utils/project-docs-urls.ts"
+    "./utils/project-docs-urls": "./src/utils/project-docs-urls.ts",
+    "./runtime/server": "./src/runtime/node/server.ts",
+    "./runtime/rpc-entrypoints": "./src/runtime/node/rpc-handler.ts",
+    "./runtime/queue-names": "./src/runtime/node/queue-names.ts",
+    "./runtime/image-worker-child": "./src/runtime/node/image-processing/child.ts",
+    "./runtime/request-router": "./src/runtime/node/request-router.ts"
   },
   "scripts": {
     "dev": "wrangler dev --port 8787 --inspector-port 9230 --persist-to ../../.wrangler/state",
-    "dev:node": "node scripts/node-server.mjs dev",
-    "build:node": "node scripts/node-server.mjs build",
     "deploy": "node ../../scripts/deploy/refuse-api-worker-deploy.mjs",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",

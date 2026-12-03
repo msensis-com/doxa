@@ -20,6 +20,7 @@
     "email:export": "email export --dir emails --outDir .react-email-export"
   },
   "dependencies": {
+    "nodemailer": "^7.0.13",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-email": "6.11.1",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@react-email/ui": "6.11.1",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "typescript": "^5.9.3",

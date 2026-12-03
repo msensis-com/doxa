@@ -7,7 +7,9 @@
   "exports": {
     "./storage": "./src/storage/index.ts",
     "./queue": "./src/queue/index.ts",
-    "./workflow": "./src/workflow/index.ts"
+    "./workflow": "./src/workflow/index.ts",
+    "./runtime/cloudflare-modules": "./src/runtime/cloudflare-modules.ts",
+    "./runtime/cloudflare-workers": "./src/runtime/cloudflare-workers.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

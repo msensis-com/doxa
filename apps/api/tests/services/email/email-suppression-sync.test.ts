@@ -24,10 +24,6 @@ describe("EmailSuppressionSync", () => {
     expect(store.suppressions.get("bounced@example.com")).toEqual({ reason: "bounce", source: "cloudflare" });
     expect(store.suppressions.get("angry@example.com")).toEqual({ reason: "manual", source: "doxa" });
   });
-
-  it("is off without the provider settings", () => {
-    expect(EmailSuppressionSync.fromEnv({ CLOUDFLARE_ACCOUNT_ID: "acc" })).toBeNull();
-  });
 });
 
 describe("isFirstCronRunOfHour", () => {

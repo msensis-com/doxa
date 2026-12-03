@@ -39,7 +39,7 @@ export const emailNotificationCategory = pgEnum("email_notification_category", [
 
 /**
  * The email outbox and delivery log (email spec §9). A producer inserts a
- * `queued` row, then sends its ID to the email queue. The `doxa-email` Worker
+ * `queued` row, then sends its ID to the email queue. The email consumer
  * claims the row, renders the kind's template, sends it, and records the result.
  */
 export const emailDeliveries = pgTable(

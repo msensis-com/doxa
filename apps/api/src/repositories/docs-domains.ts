@@ -497,7 +497,7 @@ function toDocsDomainDto(
 function toDocsDomainProvider(
   provider: string | null,
 ): DocsDomainProvider | null {
-  return provider === "cloudflare" ? provider : null;
+  return provider === "cloudflare" || provider === "caddy" ? provider : null;
 }
 
 function isPublicCustomHostname(hostname: string): boolean {

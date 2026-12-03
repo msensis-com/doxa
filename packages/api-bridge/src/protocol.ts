@@ -22,10 +22,14 @@ export const RPC_PATH_PREFIX = "/__rpc/";
 export const CRON_PATH = "/__cron";
 /** The docs chat answer stream (`DocsChatApi.answer` at the edge). */
 export const DOCS_CHAT_PATH = "/__docs-chat";
+/** The docs host resolver of the docs service: `/__docs-resolver/<resolver path>`. */
+export const DOCS_RESOLVER_PATH_PREFIX = "/__docs-resolver/";
 export const BRIDGE_CALL_PATH_PREFIX = "/__bridge/call/";
 export const BRIDGE_FETCH_PATH_PREFIX = "/__bridge/fetch/";
 
 /** The edge → origin key. The edge sends it with every request. */
+/** The key of every internal call between the Doxa services (INTERNAL_SHARED_SECRET). */
+export const INTERNAL_KEY_HEADER = "x-doxa-internal-key";
 export const ORIGIN_KEY_HEADER = "x-doxa-origin-key";
 /** The origin → edge key. The origin sends it with every bridge request. */
 export const BRIDGE_KEY_HEADER = "x-doxa-bridge-key";
@@ -57,6 +61,7 @@ export const DOCS_CHAT_CONTEXT_HEADER = "x-doxa-docs-chat-context";
 
 /** Headers that only the edge may set. The edge drops them from public requests. */
 export const EDGE_ONLY_HEADERS = [
+  INTERNAL_KEY_HEADER,
   ORIGIN_KEY_HEADER,
   BRIDGE_KEY_HEADER,
   CLIENT_IP_HEADER,

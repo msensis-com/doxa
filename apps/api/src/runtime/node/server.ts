@@ -1,114 +1,114 @@
-import { createServer } from "node:http";
-import { serve, type ServerType } from "@hono/node-server";
 import { createSharedPgPoolProvider, usePgPoolProvider } from "@doxahq/db";
+import { ValkeyRateLimit } from "@doxahq/platform/storage";
+import type { Redis } from "ioredis";
 import { createApiRequestHandler } from "../../app";
+import type { Env } from "../../env";
+import { handleDocsResolverRequest } from "../../http/docs-resolver";
+import { DocsRepository } from "../../repositories/docs";
+import { resolveDocsHost } from "../../services/docs-host-resolution";
 import { BackgroundTasks } from "./background-tasks";
 import { readServerConfig, type NodeServerConfig } from "./config";
-import { createCronHandler } from "./cron";
+import { API_CRON, createCronTick } from "./cron";
 import { createDocsChatHandler } from "./docs-chat-handler";
-import { openLocalPlatformProxy } from "./local-platform-proxy";
 import { createNodeEnv } from "./node-env";
-import { createOriginHandler } from "./origin-handler";
+import { PUBLIC_RATE_LIMITS, limitPublicRequest, type PublicRateLimiters } from "./public-rate-limit";
+import { createRequestRouter, type Handler } from "./request-router";
 import { createRpcHandler } from "./rpc-handler";
 import { assertStrictPublicFetch } from "./strict-public-fetch";
+import { createTlsAskHandler, tlsAskDepsFromEnv } from "./tls-ask";
 
-/** The edge reuses origin connections, so keep idle ones longer than the tunnel does. */
-const KEEP_ALIVE_TIMEOUT_MS = 120_000;
-const HEADERS_TIMEOUT_MS = 125_000;
+export interface ApiServiceOptions {
+  /** Mounts a handler on the MCP host name. Gets the API env and an execution context factory. */
+  mcp?: (
+    env: Env,
+    createExecutionContext: () => ExecutionContext,
+    valkey: Redis,
+  ) => { host: string; fetch: Handler } | undefined;
+  /** Where the image worker's child script is: the TypeScript source when Bun runs the source. */
+  imageWorkerChildPath?: string;
+}
+
+/** The API service of the self-hosted stack, ready to serve. */
+export interface ApiService {
+  readonly config: NodeServerConfig;
+  readonly env: Env;
+  /** Serves one request. `peerIp` is the TCP peer's address. */
+  handle(request: Request, peerIp: string | null): Promise<Response>;
+  /** Process-wide background work; shutdown waits for it. */
+  readonly tasks: BackgroundTasks;
+  createExecutionContext(): ExecutionContext;
+  /** Stops the cron schedule, waits for background work, and closes the connections. */
+  close(): Promise<void>;
+}
 
 /**
- * The API as a long-running Node server: the origin behind the thin
- * doxa-api Worker. It serves the public API, the RPC calls and the cron
- * tick on one port, with one Postgres pool for the process.
+ * Builds the API service: one Postgres pool for the process, the env with
+ * its self-hosted bindings, the request router, the per-IP limits and the
+ * 5-minute cron schedule on the broker.
  */
-export async function startServer(source: Record<string, string | undefined> = process.env): Promise<void> {
+export async function createApiService(
+  source: Record<string, string | undefined> = process.env,
+  options: ApiServiceOptions = {},
+): Promise<ApiService> {
   const config = readServerConfig(source);
   if (config.strictPublicFetch) await assertStrictPublicFetch();
   const pools = createSharedPgPoolProvider({ max: config.pgPoolMax });
   usePgPoolProvider(pools);
 
-  const nodeEnv = await createNodeEnv(config, await readVars(config, source));
+  const nodeEnv = await createNodeEnv(config, source, { imageWorkerChildPath: options.imageWorkerChildPath });
+  const env = nodeEnv.env;
   const tasks = new BackgroundTasks();
   const createExecutionContext = () => tasks.createExecutionContext();
 
-  const handle = createOriginHandler({
-    env: nodeEnv.env,
-    originKey: config.originKey,
+  const limiters = Object.fromEntries(
+    Object.entries(PUBLIC_RATE_LIMITS).map(([name, limit]) => [
+      name,
+      new ValkeyRateLimit(nodeEnv.valkey, name.toLowerCase().replaceAll("_", "-"), { limit, periodSeconds: 60 }),
+    ]),
+  ) as PublicRateLimiters;
+
+  const handle = createRequestRouter({
+    env,
+    internalKey: config.internalKey,
     api: createApiRequestHandler(),
-    rpc: createRpcHandler({ env: nodeEnv.env, originKey: config.originKey, createExecutionContext }),
-    cron: createCronHandler({ env: nodeEnv.env, originKey: config.originKey, tasks, withLock: nodeEnv.cronLock }),
-    docsChat: createDocsChatHandler({ env: nodeEnv.env, createExecutionContext }),
+    rpc: createRpcHandler({ env, internalKey: config.internalKey, createExecutionContext }),
+    docsChat: createDocsChatHandler({ env, createExecutionContext }),
+    docsResolver: (request) =>
+      handleDocsResolverRequest(request, {
+        resolveDocsHost: (hostname) => resolveDocsHost(env, hostname),
+        resolveDocsProject: (projectId) => new DocsRepository(env).resolveByProjectId(projectId),
+        resolveDocsSite: (slug) => new DocsRepository(env).resolveBySlug(slug),
+      }),
+    tlsAsk: createTlsAskHandler(tlsAskDepsFromEnv(env)),
+    mcp: options.mcp?.(env, createExecutionContext, nodeEnv.valkey),
+    limitPublic: (request) => limitPublicRequest(request, limiters),
+    trustProxy: config.trustProxy,
     createExecutionContext,
-    releaseId: config.releaseId,
   });
 
-  const server = serve(
-    {
-      fetch: handle,
-      port: config.port,
-      hostname: config.host,
-      createServer,
-      serverOptions: { keepAliveTimeout: KEEP_ALIVE_TIMEOUT_MS, headersTimeout: HEADERS_TIMEOUT_MS },
+  // bunqueue loads only under Bun.
+  const { CronSchedule } = await import("@doxahq/platform/queue");
+  const tick = createCronTick({ env, tasks, withLock: nodeEnv.cronLock });
+  const cron = await CronSchedule.start("doxa-api", config.broker, {
+    cron: API_CRON,
+    handler: async (scheduledTime) => {
+      const result = await tick(scheduledTime.getTime());
+      if (result !== "ran") console.info(`Cron tick ${result}.`);
     },
-    (info) => {
-      console.info(`doxa-api origin listening on ${config.host}:${info.port}`);
+  });
+
+  return {
+    config,
+    env,
+    handle,
+    tasks,
+    createExecutionContext,
+    async close() {
+      await cron.close();
+      const drained = await tasks.drain(config.shutdownGraceMs);
+      if (!drained) console.warn(`${tasks.size} background tasks were still running at shutdown.`);
+      await nodeEnv.close();
+      await pools.close();
     },
-  );
-
-  onShutdownSignal(async () => {
-    console.info("Shutting down: no new requests, finishing open work.");
-    await closeServer(server, config.shutdownGraceMs);
-    const drained = await tasks.drain(config.shutdownGraceMs);
-    if (!drained) console.warn(`${tasks.size} background tasks were still running at shutdown.`);
-    await nodeEnv.close();
-    await pools.close();
-  });
-}
-
-/**
- * The string variables of the API. In production they are the process env.
- * With the local docs bucket, the Wrangler config and `.dev.vars` fill in
- * what the process env does not set, as `wrangler dev` does.
- */
-async function readVars(config: NodeServerConfig, source: Record<string, string | undefined>): Promise<Record<string, unknown>> {
-  if (config.docsBucket.kind !== "local") return source;
-  const proxy = await openLocalPlatformProxy({ configPath: config.docsBucket.wranglerConfigPath, persist: false });
-  const vars = { ...proxy.env, ...source };
-  await proxy.dispose();
-  return vars;
-}
-
-/** Stops accepting connections and waits for open requests, up to the grace time. */
-function closeServer(server: ServerType, graceMs: number): Promise<void> {
-  return new Promise((resolve) => {
-    const forceClose = setTimeout(() => {
-      if ("closeAllConnections" in server) server.closeAllConnections();
-      resolve();
-    }, graceMs);
-    forceClose.unref();
-    server.close(() => {
-      clearTimeout(forceClose);
-      resolve();
-    });
-    if ("closeIdleConnections" in server) server.closeIdleConnections();
-  });
-}
-
-/** Runs `shutdown` once on SIGTERM (ECS stop) or SIGINT (Ctrl-C), then exits. */
-function onShutdownSignal(shutdown: () => Promise<void>): void {
-  let started = false;
-  const handler = (signal: NodeJS.Signals) => {
-    if (started) return;
-    started = true;
-    console.info(`Received ${signal}.`);
-    shutdown().then(
-      () => process.exit(0),
-      (cause: unknown) => {
-        console.error("Shutdown failed.", cause);
-        process.exit(1);
-      },
-    );
   };
-  process.on("SIGTERM", handler);
-  process.on("SIGINT", handler);
 }

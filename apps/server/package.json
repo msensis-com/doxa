@@ -1,0 +1,26 @@
+{
+  "name": "@doxahq/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/main.ts",
+    "dev": "bun --watch src/main.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@doxahq/api": "workspace:*",
+    "@doxahq/email": "workspace:*",
+    "@doxahq/mcp": "workspace:*",
+    "@doxahq/platform": "workspace:*",
+    "ioredis": "5.11.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20260612.1",
+    "@types/bun": "^1.3.14",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  }
+}

@@ -1,13 +1,12 @@
 import { parseEmailAddress, type EmailAddress } from "./address";
 import type { EmailStream } from "./catalog/define-email-kind";
-import type { CloudflareSendEmailBinding } from "./providers/cloudflare/cloudflare-email-transport";
 
 /**
  * The Worker bindings and variables that configure email. A Worker `Env`
  * extends this interface. A new provider or a new stream adds its fields here.
  */
 export interface EmailEnv {
-  /** A provider name from `EMAIL_PROVIDERS`, such as `cloudflare` or `log`. */
+  /** A provider name from `EMAIL_PROVIDERS`, such as `smtp` or `log`. */
   EMAIL_PROVIDER?: string;
   /** Sender of the `transactional` stream (invites), for example `Doxa <no-reply@notification.doxa.so>`. */
   EMAIL_FROM_TRANSACTIONAL?: string;
@@ -15,8 +14,8 @@ export interface EmailEnv {
   EMAIL_FROM_NOTIFICATIONS?: string;
   /** Optional reply address for every stream. */
   EMAIL_REPLY_TO?: string;
-  /** The Cloudflare `send_email` binding, used by the `cloudflare` provider. */
-  EMAIL?: CloudflareSendEmailBinding;
+  /** The SMTP server of the `smtp` provider, for example `smtps://user:password@smtp.example.com:465`. */
+  SMTP_URL?: string;
 }
 
 /** The sender setting of each stream. The compiler fails when a stream has none. */

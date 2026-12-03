@@ -8,23 +8,22 @@ import {
   type BridgeCallMethod,
   type BridgeFetchBindingName,
 } from "@doxahq/api-bridge";
-import type { DocsCacheInvalidationRpc, GenerateJobMessage } from "@doxahq/contracts";
+import type { DocsCacheInvalidationRpc } from "@doxahq/contracts";
 import type { PrerenderQueueRpc } from "@doxahq/contracts/docs-prerender-tasks";
 import type { DocsWarmStatus } from "@doxahq/contracts/docs-warm-job";
-import type { EmailQueueMessage } from "@doxahq/email";
 import type { AgentContainerBinding } from "@doxahq/generation";
 
 export interface BridgeClientConfig {
-  /** Base URL of the edge Worker, for example https://api.doxa.so. */
+  /** Base URL of the service on the internal network, for example http://docs:8790. */
   baseUrl: string;
   key: string;
   fetch?: typeof fetch;
 }
 
 /**
- * Calls Cloudflare bindings that only the edge Worker has: Queues, the
- * renderer cache, the prerender queue and the agent container. The edge
- * serves these calls at `/__bridge/*` and checks the bridge key.
+ * Calls another Doxa service: the docs service (renderer cache, warm status,
+ * prerendering) or the worker service (the agent container). The service
+ * serves these calls at `/__bridge/*` and checks the internal key.
  */
 export class BridgeClient {
   private readonly fetchImpl: typeof fetch;
@@ -34,7 +33,7 @@ export class BridgeClient {
   }
 
   /**
-   * Calls `method` on `binding` at the edge. The edge runs the binding of the
+   * Calls `method` on `binding` in the service, which runs the binding of the
    * same interface, so the result has the type that the interface declares.
    */
   call<Result, B extends BridgeCallBindingName>(binding: B, method: BridgeCallMethod<B>, args: readonly unknown[]): Promise<Result>;
@@ -50,7 +49,7 @@ export class BridgeClient {
     );
   }
 
-  /** Sends `request` to a fetch binding at the edge, with its method, headers and body. */
+  /** Sends `request` to a fetch binding of the service, with its method, headers and body. */
   async fetchBinding(binding: BridgeFetchBindingName, request: Request): Promise<Response> {
     const headers = new Headers(request.headers);
     headers.set(BRIDGE_KEY_HEADER, this.config.key);
@@ -68,55 +67,35 @@ export class BridgeClient {
   }
 }
 
-/** A Queue producer whose sends go through the edge. */
-type QueueBindingName = "GENERATION_QUEUE" | "EMAIL_QUEUE";
-
-export class BridgedQueue<Body> implements Queue<Body> {
-  constructor(
-    private readonly bridge: BridgeClient,
-    private readonly binding: QueueBindingName,
-  ) {}
-
-  send(message: Body, options?: QueueSendOptions): Promise<QueueSendResponse> {
-    return this.bridge.call<QueueSendResponse, QueueBindingName>(this.binding, "send", [message, options]);
-  }
-
-  sendBatch(messages: Iterable<MessageSendRequest<Body>>, options?: QueueSendBatchOptions): Promise<QueueSendBatchResponse> {
-    return this.bridge.call<QueueSendBatchResponse, QueueBindingName>(this.binding, "sendBatch", [[...messages], options]);
-  }
-
-  metrics(): Promise<QueueMetrics> {
-    return Promise.reject(new Error(`Queue metrics are not available through the bridge (${this.binding}).`));
-  }
+export interface ServiceBindings {
+  DOCS_CACHE_INVALIDATOR?: DocsCacheInvalidationRpc;
+  PRERENDER_QUEUE?: PrerenderQueueRpc;
+  AGENT_CONTAINER?: AgentContainerBinding;
 }
 
-export interface BridgedBindings {
-  GENERATION_QUEUE: Queue<GenerateJobMessage>;
-  EMAIL_QUEUE: Queue<EmailQueueMessage>;
-  DOCS_CACHE_INVALIDATOR: DocsCacheInvalidationRpc;
-  PRERENDER_QUEUE: PrerenderQueueRpc;
-  AGENT_CONTAINER: AgentContainerBinding;
-}
-
-/** Every binding that the Node server reaches through the edge Worker. */
-export function createBridgedBindings(bridge: BridgeClient): BridgedBindings {
+/**
+ * The bindings that other Doxa services serve. A service without a URL
+ * leaves its bindings out; the API treats them as optional.
+ */
+export function createServiceBindings(services: { docs: BridgeClient | null; worker: BridgeClient | null }): ServiceBindings {
+  const { docs, worker } = services;
   return {
-    GENERATION_QUEUE: new BridgedQueue<GenerateJobMessage>(bridge, "GENERATION_QUEUE"),
-    EMAIL_QUEUE: new BridgedQueue<EmailQueueMessage>(bridge, "EMAIL_QUEUE"),
-    DOCS_CACHE_INVALIDATOR: {
-      invalidate: (input) => bridge.call<void, "DOCS_CACHE_INVALIDATOR">("DOCS_CACHE_INVALIDATOR", "invalidate", [input]),
-      syncHostnames: (input) => bridge.call<void, "DOCS_CACHE_INVALIDATOR">("DOCS_CACHE_INVALIDATOR", "syncHostnames", [input]),
-      // An edge whose dispatcher predates M45b throws here; the caller reads that as "unknown".
-      getWarmStatus: (input) =>
-        bridge.call<DocsWarmStatus, "DOCS_CACHE_INVALIDATOR">("DOCS_CACHE_INVALIDATOR", "getWarmStatus", [input]),
-    },
-    PRERENDER_QUEUE: {
-      start: (input) => bridge.call("PRERENDER_QUEUE", "start", [input]),
-      inspect: (input) => bridge.call("PRERENDER_QUEUE", "inspect", [input]),
-      collectRender: (input) => bridge.call("PRERENDER_QUEUE", "collectRender", [input]),
-    },
-    AGENT_CONTAINER: {
-      fetch: (request) => bridge.fetchBinding("AGENT_CONTAINER", request),
-    },
-  };
+    ...(docs
+      ? {
+          DOCS_CACHE_INVALIDATOR: {
+            invalidate: (input) => docs.call<void, "DOCS_CACHE_INVALIDATOR">("DOCS_CACHE_INVALIDATOR", "invalidate", [input]),
+            syncHostnames: (input) =>
+              docs.call<void, "DOCS_CACHE_INVALIDATOR">("DOCS_CACHE_INVALIDATOR", "syncHostnames", [input]),
+            getWarmStatus: (input) =>
+              docs.call<DocsWarmStatus, "DOCS_CACHE_INVALIDATOR">("DOCS_CACHE_INVALIDATOR", "getWarmStatus", [input]),
+          },
+          PRERENDER_QUEUE: {
+            start: (input) => docs.call("PRERENDER_QUEUE", "start", [input]),
+            inspect: (input) => docs.call("PRERENDER_QUEUE", "inspect", [input]),
+            collectRender: (input) => docs.call("PRERENDER_QUEUE", "collectRender", [input]),
+          },
+        }
+      : {}),
+    ...(worker ? { AGENT_CONTAINER: { fetch: (request) => worker.fetchBinding("AGENT_CONTAINER", request) } } : {}),
+  } satisfies ServiceBindings;
 }

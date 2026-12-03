@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
   routingProbe: {
     check: vi.fn(),
   },
-  createCloudflareCustomHostnamesClient: vi.fn(),
+  createCustomHostnamesClient: vi.fn(),
   createDocsDomainRoutingProbe: vi.fn(),
 }));
 
@@ -36,16 +36,16 @@ vi.mock("../../src/repositories/docs-domains", async (importOriginal) => {
 });
 
 vi.mock(
-  "../../src/services/cloudflare-custom-hostnames",
+  "../../src/services/custom-hostnames",
   async (importOriginal) => {
     const actual =
       await importOriginal<
-        typeof import("../../src/services/cloudflare-custom-hostnames")
+        typeof import("../../src/services/custom-hostnames")
       >();
     return {
       ...actual,
-      createCloudflareCustomHostnamesClient:
-        mocks.createCloudflareCustomHostnamesClient,
+      createCustomHostnamesClient:
+        mocks.createCustomHostnamesClient,
     };
   },
 );
@@ -63,7 +63,7 @@ vi.mock("../../src/services/docs-domain-routing", async (importOriginal) => {
 
 const { DocsDomainLifecycleService, DocsDomainProvisioningError } =
   await import("../../src/services/docs-domain-lifecycle");
-const { CloudflareCustomHostnameError } = await import("../../src/services/cloudflare-custom-hostnames");
+const { CustomHostnameError } = await import("../../src/services/custom-hostnames");
 
 describe("DocsDomainLifecycleService", () => {
   beforeEach(() => {
@@ -89,7 +89,7 @@ describe("DocsDomainLifecycleService", () => {
     );
     mocks.customHostnames.delete.mockResolvedValue(undefined);
     mocks.routingProbe.check.mockResolvedValue(createRoutingCheck());
-    mocks.createCloudflareCustomHostnamesClient.mockReturnValue(null);
+    mocks.createCustomHostnamesClient.mockReturnValue(null);
     mocks.createDocsDomainRoutingProbe.mockReturnValue(mocks.routingProbe);
   });
 
@@ -215,7 +215,7 @@ describe("DocsDomainLifecycleService", () => {
   });
 
   test("applies Cloudflare provisioning metadata after custom hostname creation", async () => {
-    mocks.createCloudflareCustomHostnamesClient.mockReturnValue(
+    mocks.createCustomHostnamesClient.mockReturnValue(
       mocks.customHostnames,
     );
     const service = new DocsDomainLifecycleService(createEnv());
@@ -245,7 +245,7 @@ describe("DocsDomainLifecycleService", () => {
   });
 
   test("rolls back local domain records when provider creation fails", async () => {
-    mocks.createCloudflareCustomHostnamesClient.mockReturnValue(
+    mocks.createCustomHostnamesClient.mockReturnValue(
       mocks.customHostnames,
     );
     mocks.customHostnames.create.mockRejectedValue(
@@ -276,9 +276,9 @@ describe("DocsDomainLifecycleService", () => {
     [500, "Docs domain provisioning failed. Try again later."],
   ])("maps a Cloudflare %i error to a fixed message", async (status, message) => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    mocks.createCloudflareCustomHostnamesClient.mockReturnValue(mocks.customHostnames);
+    mocks.createCustomHostnamesClient.mockReturnValue(mocks.customHostnames);
     mocks.customHostnames.create.mockRejectedValue(
-      new CloudflareCustomHostnameError("zone 0123abcd internal detail: account token scope", status),
+      new CustomHostnameError("zone 0123abcd internal detail: account token scope", status),
     );
     const service = new DocsDomainLifecycleService(createEnv());
 
@@ -293,7 +293,7 @@ describe("DocsDomainLifecycleService", () => {
   });
 
   test("reads current provider status without restarting validation", async () => {
-    mocks.createCloudflareCustomHostnamesClient.mockReturnValue(
+    mocks.createCustomHostnamesClient.mockReturnValue(
       mocks.customHostnames,
     );
     mocks.customHostnames.get.mockResolvedValue(
@@ -311,7 +311,7 @@ describe("DocsDomainLifecycleService", () => {
       domainId: "domain-1",
     });
 
-    expect(mocks.customHostnames.get).toHaveBeenCalledWith("hostname-1");
+    expect(mocks.customHostnames.get).toHaveBeenCalledWith("docs.example.com");
     expect(mocks.routingProbe.check).toHaveBeenCalledWith("docs.example.com");
     expect(mocks.repository.applyProvisioning).toHaveBeenCalledWith({
       userId: "user-1",
@@ -328,7 +328,7 @@ describe("DocsDomainLifecycleService", () => {
   });
 
   test("emails the domain managers once verification ends", async () => {
-    mocks.createCloudflareCustomHostnamesClient.mockReturnValue(mocks.customHostnames);
+    mocks.createCustomHostnamesClient.mockReturnValue(mocks.customHostnames);
     mocks.repository.getForProject.mockResolvedValue(
       createDomain({ provider: "cloudflare", providerHostnameId: "hostname-1", verificationStatus: "pending" }),
     );
@@ -346,7 +346,7 @@ describe("DocsDomainLifecycleService", () => {
   });
 
   test("reports custom_domain_verified once, when a refresh first sees the domain verified", async () => {
-    mocks.createCloudflareCustomHostnamesClient.mockReturnValue(mocks.customHostnames);
+    mocks.createCustomHostnamesClient.mockReturnValue(mocks.customHostnames);
     const verified = createDomain({ status: "active", provider: "cloudflare", providerHostnameId: "hostname-1", verificationStatus: "verified" });
     mocks.repository.getForProject.mockResolvedValueOnce(
       createDomain({ provider: "cloudflare", providerHostnameId: "hostname-1", verificationStatus: "pending" }),
@@ -368,7 +368,7 @@ describe("DocsDomainLifecycleService", () => {
   });
 
   test("sends nothing when the verification status does not change", async () => {
-    mocks.createCloudflareCustomHostnamesClient.mockReturnValue(mocks.customHostnames);
+    mocks.createCustomHostnamesClient.mockReturnValue(mocks.customHostnames);
     mocks.repository.getForProject.mockResolvedValue(
       createDomain({ provider: "cloudflare", providerHostnameId: "hostname-1", verificationStatus: "verified" }),
     );
@@ -384,7 +384,7 @@ describe("DocsDomainLifecycleService", () => {
   });
 
   test("deletes provider hostnames before deleting local domain records", async () => {
-    mocks.createCloudflareCustomHostnamesClient.mockReturnValue(
+    mocks.createCustomHostnamesClient.mockReturnValue(
       mocks.customHostnames,
     );
     const service = new DocsDomainLifecycleService(createEnv());
@@ -396,7 +396,7 @@ describe("DocsDomainLifecycleService", () => {
         domainId: "domain-1",
       }),
     ).resolves.toBe(true);
-    expect(mocks.customHostnames.delete).toHaveBeenCalledWith("hostname-1");
+    expect(mocks.customHostnames.delete).toHaveBeenCalledWith("docs.example.com");
     expect(mocks.repository.deleteForProject).toHaveBeenCalledWith({
       userId: "user-1",
       projectId: "project-1",
@@ -425,7 +425,7 @@ describe("DocsDomainLifecycleService", () => {
   });
 
   test("keeps the local record when provider deletion fails", async () => {
-    mocks.createCloudflareCustomHostnamesClient.mockReturnValue(
+    mocks.createCustomHostnamesClient.mockReturnValue(
       mocks.customHostnames,
     );
     mocks.customHostnames.delete.mockRejectedValue(

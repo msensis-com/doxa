@@ -20,7 +20,6 @@
     "deploy:docs-resolver": "pnpm --filter @doxahq/api exec wrangler deploy --config wrangler.docs-resolver.json --env production",
     "deploy:agent-container": "pnpm --filter @doxahq/agent-container exec wrangler deploy --env production",
     "deploy:agent-worker": "pnpm --filter @doxahq/agent-worker exec wrangler deploy --env production",
-    "deploy:email-worker": "pnpm --filter @doxahq/email-worker exec wrangler deploy --env production",
     "deploy:mcp": "pnpm --filter @doxahq/mcp exec wrangler deploy --env production",
     "deploy:docs-runtime": "pnpm --filter @doxahq/docs-runtime exec wrangler deploy --env production",
     "deploy:try-proxy": "node scripts/deploy/deploy-try-proxy.mjs",

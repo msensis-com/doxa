@@ -1,5 +1,5 @@
 import {
-  ORIGIN_KEY_HEADER,
+  INTERNAL_KEY_HEADER,
   RPC_PATH_PREFIX,
   isApiEntrypointMethod,
   isApiEntrypointName,
@@ -28,16 +28,16 @@ export const API_ENTRYPOINTS = {
 
 export interface RpcHandlerDeps {
   env: Env;
-  originKey: string;
+  internalKey: string;
   createExecutionContext(): ExecutionContext;
   /** The classes to call. Tests pass their own. */
   entrypoints?: EntrypointClasses;
 }
 
 /**
- * Serves `POST /__rpc/:entrypoint/:method`: the edge Worker's forward of one
- * service-binding call. The method runs on a new instance of the entrypoint
- * class, as workerd runs each RPC call.
+ * Serves `POST /__rpc/:entrypoint/:method`: one call of another Doxa service
+ * to an API entrypoint. The method runs on a new instance of the entrypoint
+ * class, as workerd ran each RPC call.
  */
 export function createRpcHandler(deps: RpcHandlerDeps): (request: Request) => Promise<Response> {
   const entrypoints = deps.entrypoints ?? API_ENTRYPOINTS;
@@ -49,7 +49,7 @@ export function createRpcHandler(deps: RpcHandlerDeps): (request: Request) => Pr
     const entrypoint = call.target;
     const method = call.method;
 
-    return serveRemoteCall(request, { keyHeader: ORIGIN_KEY_HEADER, key: deps.originKey }, (args) => {
+    return serveRemoteCall(request, { keyHeader: INTERNAL_KEY_HEADER, key: deps.internalKey }, (args) => {
       const instance = new entrypoints[entrypoint](deps.createExecutionContext(), deps.env);
       const target: unknown = Reflect.get(instance, method);
       if (typeof target !== "function") {
