@@ -1,4 +1,4 @@
-// Relative: `worker.js` bundles this file without the `~` alias.
+// Relative: `server.ts` imports this file without the `~` alias.
 import { userAvatarUrl, userDisplayName } from "./user-profile"
 
 /**
@@ -9,8 +9,9 @@ import { userAvatarUrl, userDisplayName } from "./user-profile"
  *
  * Only cookies with this prefix count: a dev host such as `dev.doxa.so` also
  * receives the production `.doxa.so` cookies, and those must not make a person
- * who signed out of dev look signed in. `worker.js` has no `import.meta.env`,
- * so it uses the production prefix.
+ * who signed out of dev look signed in. Under Bun (`server.ts`),
+ * `import.meta.env` is the process environment, so the server reads the same
+ * variable at run time.
  */
 export const AUTH_COOKIE_PREFIX: string = import.meta.env?.VITE_AUTH_COOKIE_PREFIX || "better-auth"
 

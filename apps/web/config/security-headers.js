@@ -1,8 +1,8 @@
 /**
- * Response headers of every doxa.so page (SEC-011). worker.js adds them to
+ * Response headers of every doxa.so page (SEC-011). server.ts adds them to
  * rendered responses, and public/_headers repeats them for the prerendered
- * pages and files that the assets binding serves without the Worker. A test
- * keeps the two lists equal.
+ * pages and built files that server.ts serves from disk. A test keeps the two
+ * lists equal.
  *
  * No script-src yet: TanStack Start writes inline hydration scripts that
  * change per request, so a script policy needs per-request nonces.

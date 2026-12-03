@@ -12,12 +12,12 @@ export const POSTHOG_UI_HOST = "https://us.posthog.com"
 export const WEB_POSTHOG_SETTING_NAMES: PostHogSettingNames = { key: "POSTHOG_KEY", host: "POSTHOG_INGEST_HOSTNAME" }
 
 /**
- * The Worker variables (copied into `process.env` by `worker.js`). The deploy
- * fills them from the ops repo; locally they come from `.env.local`.
+ * The server's environment variables (`process.env`). Production sets them on
+ * the web service; locally they come from `.env.local`.
  */
 export interface WebAnalyticsEnv {
   readonly POSTHOG_KEY?: string
-  /** A bare hostname, such as a reverse proxy subdomain. Wrangler vars are plain text, so it has no scheme. */
+  /** A bare hostname, such as a reverse proxy subdomain. It has no scheme. */
   readonly POSTHOG_INGEST_HOSTNAME?: string
 }
 
