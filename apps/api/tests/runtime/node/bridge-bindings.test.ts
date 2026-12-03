@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BRIDGE_KEY_HEADER, serveRemoteCall } from "@doxahq/api-bridge";
+import { INTERNAL_KEY_HEADER, serveRemoteCall } from "@doxahq/api-bridge";
 import { BridgeClient, createServiceBindings } from "../../../src/runtime/node/bindings/bridge-bindings";
 
 const KEY = "b".repeat(40);
@@ -13,7 +13,7 @@ function bridgeTo(answer: (args: unknown[]) => unknown) {
     fetch: async (input, init) => {
       const request = new Request(input, init);
       paths.push(new URL(request.url).pathname);
-      return serveRemoteCall(request, { keyHeader: BRIDGE_KEY_HEADER, key: KEY }, answer);
+      return serveRemoteCall(request, { keyHeader: INTERNAL_KEY_HEADER, key: KEY }, answer);
     },
   });
   const bindings = createServiceBindings({ docs: client, worker: null });

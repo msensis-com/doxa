@@ -1,12 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
 
-vi.mock("cloudflare:workers", () => ({
-  WorkerEntrypoint: class {},
-  WorkflowEntrypoint: class {},
-  DurableObject: class {},
-}));
-vi.mock("cloudflare:workflows", () => ({ NonRetryableError: class extends Error {} }));
-
 import type { Env } from "../src/index";
 import { restartGenerationWorkflow } from "../src/index";
 import { withResumedBudgetStart } from "../src/generation-workflow-runtime";

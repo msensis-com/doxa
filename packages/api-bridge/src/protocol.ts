@@ -60,6 +60,12 @@ export const RELEASE_HEADER = "x-doxa-release";
 export const DOCS_CHAT_CONTEXT_HEADER = "x-doxa-docs-chat-context";
 
 /** Headers that only the edge may set. The edge drops them from public requests. */
+/** The queues of the self-hosted stack, by the names the Cloudflare queues had. */
+export const QUEUE_NAMES = {
+  generation: "doxa-generation-jobs",
+  email: "doxa-email-deliveries",
+} as const;
+
 export const EDGE_ONLY_HEADERS = [
   INTERNAL_KEY_HEADER,
   ORIGIN_KEY_HEADER,
@@ -124,12 +130,10 @@ export type ApiEntrypointName = keyof typeof API_ENTRYPOINT_METHODS;
 export type ApiEntrypointMethod<E extends ApiEntrypointName> = (typeof API_ENTRYPOINT_METHODS)[E][number];
 
 /**
- * The edge bindings that the origin calls through the bridge, and the
- * methods it may call on each. Anything else is refused.
+ * The bindings that one Doxa service calls on another through the bridge,
+ * and the methods it may call on each. Anything else is refused.
  */
 export const BRIDGE_CALL_BINDINGS = {
-  GENERATION_QUEUE: ["send", "sendBatch"],
-  EMAIL_QUEUE: ["send", "sendBatch"],
   DOCS_CACHE_INVALIDATOR: ["invalidate", "syncHostnames", "getWarmStatus"],
   PRERENDER_QUEUE: ["start", "inspect", "collectRender"],
 } as const;
@@ -137,7 +141,7 @@ export const BRIDGE_CALL_BINDINGS = {
 export type BridgeCallBindingName = keyof typeof BRIDGE_CALL_BINDINGS;
 export type BridgeCallMethod<B extends BridgeCallBindingName> = (typeof BRIDGE_CALL_BINDINGS)[B][number];
 
-/** Edge bindings that the origin reaches with a plain fetch through the bridge. */
+/** Bindings that a service reaches with a plain fetch through the bridge (the worker service's agent container). */
 export const BRIDGE_FETCH_BINDINGS = ["AGENT_CONTAINER"] as const;
 
 export type BridgeFetchBindingName = (typeof BRIDGE_FETCH_BINDINGS)[number];

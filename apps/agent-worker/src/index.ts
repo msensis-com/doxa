@@ -11,15 +11,38 @@ import {
 import {
   deleteExpiredGenerationObservability,
 } from "./generation-observability";
-import type { WriterSlotsDurableObject } from "./writer-slots/durable-object";
+import type { WriterSlotsNamespace } from "./writer-slots/client";
+
+/** The part of the generation workflow (`DurableWorkflow`) that the worker uses. */
+export interface GenerationWorkflowBinding {
+  create(options: {
+    id: string;
+    params: GenerateJobMessage;
+    retention?: { successRetention?: string; errorRetention?: string };
+  }): Promise<unknown>;
+  get(id: string): Promise<{
+    status(): Promise<{ status: string }>;
+    restart(options?: { from?: WorkflowRestartPoint }): Promise<void>;
+  }>;
+}
+
+/** The queue batch the consumer gets: one or more messages with the Cloudflare consumer contract. */
+export interface GenerationQueueBatch {
+  messages: readonly {
+    body: GenerateJobMessage;
+    ack(): void;
+    retry(options?: { delaySeconds?: number }): void;
+  }[];
+}
 
 export interface Env {
+  /** The API's `InternalApi` entrypoint, over the internal RPC. */
   API: InternalApiRpc;
-  GENERATION_WORKFLOW: Workflow<GenerateJobMessage>;
+  GENERATION_WORKFLOW: GenerationWorkflowBinding;
   AGENT_CONTAINER?: AgentContainerBinding;
   DOCS_BUCKET: R2Bucket;
   /** The account-wide writer slot pool. Without it the worker grants every request. */
-  WRITER_SLOTS?: DurableObjectNamespace<WriterSlotsDurableObject>;
+  WRITER_SLOTS?: WriterSlotsNamespace;
   AGENT_CONTAINER_URL?: string;
   /** `openrouter` (default) or `anthropic`. The planner and writer models must use that provider's IDs. */
   DOXA_MODEL_PROVIDER?: string;
@@ -60,7 +83,7 @@ export interface Env {
 }
 
 export default {
-  async queue(batch: MessageBatch<GenerateJobMessage>, env: Env): Promise<void> {
+  async queue(batch: GenerationQueueBatch, env: Env): Promise<void> {
     for (const message of batch.messages) {
       try {
         logGeneration("generation_admission_started", message.body);
@@ -107,15 +130,9 @@ export default {
     }
   },
 
-  async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(Promise.all([
-      runGenerationWatchdog(env),
-      deleteExpiredGenerationObservability(env),
-    ]).then(() => undefined));
-  },
-
-  async fetch(): Promise<Response> {
-    return Response.json({ ok: true, service: "doxa-agent-worker" });
+  /** The 5-minute cron tick. */
+  async scheduled(env: Env): Promise<void> {
+    await Promise.all([runGenerationWatchdog(env), deleteExpiredGenerationObservability(env)]);
   },
 };
 
@@ -259,8 +276,7 @@ function generationStaleThresholds(env: Env) {
   };
 }
 
-export { GenerationWorkflow } from "./generation-workflow-entrypoint";
-export { WriterSlotsDurableObject } from "./writer-slots/durable-object";
+export { runGenerationWorkflow } from "./generation-workflow-entrypoint";
 export {
   GenerationStateStore,
   createR2GenerationStateStorage,

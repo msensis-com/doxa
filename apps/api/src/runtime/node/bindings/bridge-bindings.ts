@@ -1,5 +1,5 @@
 import {
-  BRIDGE_KEY_HEADER,
+  INTERNAL_KEY_HEADER,
   FORWARD_URL_HEADER,
   bridgeCallPath,
   bridgeFetchPath,
@@ -42,7 +42,7 @@ export class BridgeClient {
       {
         fetch: (request) => this.fetchImpl(request),
         url: new URL(bridgeCallPath(binding, method), this.config.baseUrl).toString(),
-        keyHeader: BRIDGE_KEY_HEADER,
+        keyHeader: INTERNAL_KEY_HEADER,
         key: this.config.key,
       },
       args,
@@ -52,7 +52,7 @@ export class BridgeClient {
   /** Sends `request` to a fetch binding of the service, with its method, headers and body. */
   async fetchBinding(binding: BridgeFetchBindingName, request: Request): Promise<Response> {
     const headers = new Headers(request.headers);
-    headers.set(BRIDGE_KEY_HEADER, this.config.key);
+    headers.set(INTERNAL_KEY_HEADER, this.config.key);
     headers.set(FORWARD_URL_HEADER, request.url);
     const hasBody = request.body !== null && request.method !== "GET" && request.method !== "HEAD";
     return this.fetchImpl(new URL(bridgeFetchPath(binding), this.config.baseUrl), {

@@ -52,7 +52,7 @@ describe("workflow stage stream", () => {
     }, {
       agentContainerUrl: "https://agent-container.test",
       idleTimeoutMs: 1_000,
-      fetch: fetch as typeof globalThis.fetch,
+      fetch: fetch as unknown as typeof globalThis.fetch,
     })).resolves.toMatchObject({ stage: "plan" });
 
     expect(fetch).toHaveBeenCalledWith(

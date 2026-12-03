@@ -9,7 +9,8 @@
     "./queue": "./src/queue/index.ts",
     "./workflow": "./src/workflow/index.ts",
     "./runtime/cloudflare-modules": "./src/runtime/cloudflare-modules.ts",
-    "./runtime/cloudflare-workers": "./src/runtime/cloudflare-workers.ts"
+    "./runtime/cloudflare-workers": "./src/runtime/cloudflare-workers.ts",
+    "./workflow/errors": "./src/workflow/errors.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

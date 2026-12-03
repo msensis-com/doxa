@@ -1,14 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("cloudflare:workers", () => ({
-  WorkflowEntrypoint: class WorkflowEntrypoint {},
-  DurableObject: class DurableObject {},
-}));
-vi.mock("cloudflare:workflows", () => ({
-  NonRetryableError: class NonRetryableError extends Error {},
-}));
-
-import worker, { createInternalApiAdapter, runGenerationWatchdog } from "../src/index";
+import worker, { createInternalApiAdapter, runGenerationWatchdog, type Env } from "../src/index";
 
 describe("agent worker queue", () => {
   afterEach(() => {
@@ -326,7 +318,7 @@ function createEnv(): Parameters<typeof worker.queue>[1] {
     } as unknown as R2Bucket,
     GENERATION_WORKFLOW: {
       create: vi.fn(async () => ({ id: "11111111-1111-4111-8111-111111111111" })),
-    } as unknown as Workflow<Parameters<typeof worker.queue>[0]["messages"][number]["body"]>,
+    } as unknown as Env["GENERATION_WORKFLOW"],
     AGENT_CONTAINER: {
       fetch: vi.fn(async () => Response.json({ ok: true })),
     },

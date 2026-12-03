@@ -1,16 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 
-vi.mock("cloudflare:workers", () => ({
-  DurableObject: class DurableObject {
-    constructor(
-      protected readonly ctx: unknown,
-      protected readonly env: unknown,
-    ) {}
-  },
-}));
-
 import type { WriterSlotLease } from "../src/writer-slots/limiter";
-import { WriterSlotsDurableObject } from "../src/writer-slots/durable-object";
+import { createSharedWriterSlots } from "../src/writer-slots/shared-pool";
 import {
   WRITER_SLOT_LEASES_STORAGE_KEY,
   WriterSlotsService,
@@ -111,25 +102,38 @@ describe("writer slots service", () => {
   });
 });
 
-describe("writer slots durable object", () => {
-  test("serves the pool from its storage with the configured ceiling", async () => {
+describe("shared writer slots", () => {
+  test("serves the pool from its storage with the configured ceiling, across restarts", async () => {
     const storage = new MemoryStorage();
-    const ctx = {
-      storage,
-      blockConcurrencyWhile: <T>(callback: () => Promise<T>) => callback(),
-    };
-    const env = { DOXA_ACCOUNT_WRITER_SLOTS: "4" };
-    const durableObject = new WriterSlotsDurableObject(ctx as never, env as never);
+    const pool = () => createSharedWriterSlots({ storage, withLock: (work) => work(), ceiling: 4 });
 
-    const lease = await durableObject.acquire({ jobId: "job-a", requested: 6, ttlMs: TTL });
+    const first = pool();
+    const lease = await first.acquire({ jobId: "job-a", requested: 6, ttlMs: TTL });
     expect(lease.granted).toBe(4);
-    expect(await durableObject.renew({ leaseId: lease.leaseId, ttlMs: TTL })).toMatchObject({
-      leaseId: lease.leaseId,
-    });
+    expect(await first.renew({ leaseId: lease.leaseId, ttlMs: TTL })).toMatchObject({ leaseId: lease.leaseId });
 
-    const restarted = new WriterSlotsDurableObject(ctx as never, env as never);
+    const restarted = pool();
     expect((await restarted.acquire({ jobId: "job-b", requested: 6, ttlMs: TTL })).granted).toBe(1);
     await restarted.release({ leaseId: lease.leaseId });
     expect((await restarted.acquire({ jobId: "job-c", requested: 6, ttlMs: TTL })).granted).toBe(2);
+  });
+
+  test("runs every call under the lock, so two processes never grant the same slots", async () => {
+    const storage = new MemoryStorage();
+    let tail = Promise.resolve();
+    const withLock = <T>(work: () => Promise<T>) => {
+      const run = tail.then(work);
+      tail = run.then(() => undefined, () => undefined);
+      return run;
+    };
+    const a = createSharedWriterSlots({ storage, withLock, ceiling: 4 });
+    const b = createSharedWriterSlots({ storage, withLock, ceiling: 4 });
+
+    const [first, second] = await Promise.all([
+      a.acquire({ jobId: "job-a", requested: 4, ttlMs: TTL }),
+      b.acquire({ jobId: "job-b", requested: 4, ttlMs: TTL }),
+    ]);
+    expect(first.granted + second.granted).toBeLessThanOrEqual(5);
+    expect(storage.values.get(WRITER_SLOT_LEASES_STORAGE_KEY)).toHaveLength(2);
   });
 });

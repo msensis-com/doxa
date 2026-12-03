@@ -8,17 +8,17 @@ import {
   type WriterSlotRenewRequest,
 } from "./limiter";
 
-/** The name of the one Durable Object instance that holds the account pool. */
+/** The name of the one account pool. */
 export const WRITER_SLOTS_INSTANCE_NAME = "account";
 
-/** The RPC methods of `WriterSlotsDurableObject`. Results are parsed, not trusted. */
+/** The methods of the account pool (`shared-pool.ts`). Results are parsed, not trusted. */
 export interface WriterSlotsRpc {
   acquire(request: WriterSlotAcquireRequest): Promise<unknown>;
   release(request: WriterSlotReleaseRequest): Promise<unknown>;
   renew(request: WriterSlotRenewRequest): Promise<unknown>;
 }
 
-/** The part of a Durable Object namespace binding the client uses. */
+/** How the client reaches the pool: the shape of the Durable Object namespace it once used. */
 export interface WriterSlotsNamespace {
   idFromName(name: string): DurableObjectId;
   get(id: DurableObjectId): WriterSlotsRpc;
@@ -44,7 +44,7 @@ export interface NoopWriterSlotLimiterOptions {
 
 /**
  * Grants what a job asks for, up to `ceiling`, and keeps no state. For local
- * development and for a deploy without the `WRITER_SLOTS` binding.
+ * development and for a worker without a shared pool.
  */
 export function noopWriterSlotLimiter(
   ceiling: number,
@@ -68,7 +68,7 @@ export interface WriterSlotsEnv {
   DOXA_ACCOUNT_WRITER_SLOTS?: string;
 }
 
-/** The Durable Object limiter when the binding exists, else the no-op limiter. */
+/** The shared pool when the worker has one, else the no-op limiter. */
 export function resolveWriterSlotLimiter(env: WriterSlotsEnv): WriterSlotLimiter {
   if (env.WRITER_SLOTS) return createDurableObjectWriterSlotLimiter(env.WRITER_SLOTS);
   return noopWriterSlotLimiter(parseAccountWriterSlots(env.DOXA_ACCOUNT_WRITER_SLOTS));

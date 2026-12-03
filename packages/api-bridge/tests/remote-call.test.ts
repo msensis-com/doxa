@@ -112,8 +112,8 @@ describe("protocol", () => {
   it("accepts only listed methods", () => {
     expect(isApiEntrypointMethod("InternalApi", "addJobEvent")).toBe(true);
     expect(isApiEntrypointMethod("InternalApi", "constructor")).toBe(false);
-    expect(isBridgeCallMethod("GENERATION_QUEUE", "send")).toBe(true);
-    expect(isBridgeCallMethod("GENERATION_QUEUE", "delete")).toBe(false);
+    expect(isBridgeCallMethod("DOCS_CACHE_INVALIDATOR", "invalidate")).toBe(true);
+    expect(isBridgeCallMethod("DOCS_CACHE_INVALIDATOR", "delete")).toBe(false);
   });
 
   it("lists the 45 RPC methods of the API", () => {
